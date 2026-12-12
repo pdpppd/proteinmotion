@@ -1033,7 +1033,7 @@
     },
     "animation.Reveal": {
       "description": "Open a view-dependent cutaway onto a region: geometry in front of it fades inside a window that follows the camera.",
-      "example": "gallery-depth-tunnels",
+      "example": "command-depth-tunnels",
       "parameters": {
         "camera": "The scene camera that owns the cutaway.",
         "region": "Region or Protein to reveal. A second Reveal on the open region reshapes its window smoothly."
@@ -1043,7 +1043,7 @@
     },
     "animation.Conceal": {
       "description": "Close the open cutaway.",
-      "example": "gallery-depth-tunnels",
+      "example": "command-depth-tunnels",
       "forward_parameters": [
         "animation.Reveal",
         [
@@ -1167,7 +1167,7 @@
     },
     "thread.Thread": {
       "description": "Thread the actual cartoon or atoms and bonds into view with eased travel over the full clip.",
-      "example": "gallery-thread-hemoglobin",
+      "example": "command-thread-hemoglobin",
       "parameters": {
         "protein": "Protein with at least one traced chain. Cartoon, ribbon and ball-and-stick are supported; surface raises ValueError.",
         "camera": "Scene camera for off-screen entry; None uses a starting distance based on the molecule size.",
@@ -1179,7 +1179,7 @@
     },
     "thread.Unthread": {
       "description": "Reverse Thread, pulling actual molecular geometry out of view along curved paths.",
-      "example": "gallery-thread-hemoglobin",
+      "example": "command-thread-hemoglobin",
       "parameters": {
         "protein": "Protein to take out of view.",
         "camera": "Scene camera for departure past the frame edges."
@@ -1363,7 +1363,7 @@
     },
     "matching.match_backbones": {
       "description": "Find the largest ordered residue match under a contact-error limit.",
-      "example": "gallery-morph",
+      "example": "command-morph",
       "returns": "ContactMatch",
       "parameters": {
         "target": "Destination Protein."
@@ -1372,7 +1372,7 @@
     },
     "backbone.BackboneMorph": {
       "description": "Move matched backbone residues in order and fade unmatched residues.",
-      "example": "gallery-morph",
+      "example": "command-morph",
       "notes": "Matched residues move with their Cα (protein) or C1′ (DNA/RNA) in deposited chain order. Each move lasts run_time − (matched count − 1) × residue_delay seconds. Whole residues retain their internal geometry as source and target representations crossfade. Unmatched source and destination residues use fade_out and fade_in intervals. Both objects’ geometry, transforms, and opacity belong to this animation. Each endpoint selects one chain. Explicit pairs require the correct anchor atom."
     },
     "distances.Distance": {
@@ -1988,7 +1988,7 @@
     },
     "conformations.StructureMorph": {
       "description": "Morph between two experimental structures of the same protein, moving residues along screw paths.",
-      "example": "gallery-hemoglobin-morph",
+      "example": "command-hemoglobin-morph",
       "guide": "morphing",
       "parameters": {
         "source": "Structure shown before the morph.",
@@ -2011,7 +2011,7 @@
     },
     "conformations.StructureMatch": {
       "description": "Atom correspondence between two structures, with the residue and chain pairs behind it and the rigid core they share.",
-      "example": "gallery-hemoglobin-morph",
+      "example": "command-hemoglobin-morph",
       "guide": "morphing",
       "parameters": {
         "source_atoms": "Matched source atom indices.",
@@ -2024,7 +2024,7 @@
     },
     "conformations.match_structures": {
       "description": "Pair chains, residues, ligands, and atoms of two structures of the same protein.",
-      "example": "gallery-hemoglobin-morph",
+      "example": "command-hemoglobin-morph",
       "guide": "morphing",
       "parameters": {
         "source": "First structure.",
@@ -2035,7 +2035,7 @@
     },
     "conformations.domain_motion": {
       "description": "How a domain turns and shifts between two structures, after superposing on a fixed part.",
-      "example": "gallery-adenylate-kinase-morph",
+      "example": "command-adenylate-kinase-morph",
       "guide": "morphing",
       "parameters": {
         "source": "Structure that defines the regions and the frame of the result.",
@@ -2048,7 +2048,7 @@
     },
     "conformations.DomainMotion": {
       "description": "Rigid motion of a domain between two structures, as a screw in the source's model frame.",
-      "example": "gallery-adenylate-kinase-morph",
+      "example": "command-adenylate-kinase-morph",
       "guide": "morphing",
       "parameters": {
         "angle": "Rotation in degrees.",

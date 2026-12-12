@@ -3,7 +3,7 @@
 1CJK contains the catalytic fragments VC1 (chain A) and IIC2 (chain B),
 and Gs alpha (chain C). The enzyme makes cAMP from ATP. This structure
 contains the analog Rp-ATP alpha S, not a captured chemical reaction.
-Camera and representation changes only. The opening is a viewing cutaway.
+Camera and representation changes only. The camera leaves the metal sites through a viewing cutaway.
 The surface is a voxel approximation. Omit waters and buffer molecules.
 Coordinates and ligand identities: https://www.rcsb.org/structure/1CJK
 Mechanism: https://pmc.ncbi.nlm.nih.gov/articles/PMC5156327/
@@ -24,9 +24,9 @@ from proteinmotion.math3d import color, rotation
 from proteinmotion.styling import set_detail
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-C1, C2, GS = "#34c8bb", "#818fea", "#ffa565"
-GOLD, RED, BLUE, MG, MN = "#ffbe47", "#ff485e", "#6494ff", "#92fb90", "#f197ed"
-INK = "#060c17"
+C1, C2, GS = "#40c8e7", "#eb757c", "#f8c25e"
+GOLD, RED, BLUE, MG, MN = "#ffca41", "#ff485e", "#6494ff", "#b3fc81", "#c79aff"
+INK = "#071320"
 OPTIONS = TraceOptions(samples=20, bounces=1, key=1.68, rim=2.4, sky=0.67, softness=0.30, roughness=0.35)
 
 
@@ -97,32 +97,29 @@ def surface():
         model.write_pdb(str(path))
         p = Protein.from_file(path, chains=["A", "B"])
     p.surface(kind="ses", resolution=0.58, probe_radius=1.4)
-    p.select(chain="A").set_color("#269590")
-    p.select(chain="B").set_color("#6677ca")
+    p.select(chain="A").set_color("#2e9cc3")
+    p.select(chain="B").set_color("#d05e67")
     return p
 
 
 # Seconds, yaw, pitch, roll, aim (Å), distance (Å), composition, f-stop and fog.
 KEYS = np.array(
     [
-        [0, 1.99, 0.35, 0.06, 37, -6, 43, 167, 0.653, 0.50, 6.2, 0.29],
-        [3.2, 2.31, 0.51, 0.04, 37, -6, 43, 152, 0.61, 0.49, 7, 0.22],
-        [4.4, 2.45, 0.64, 0, 37, -6, 43, 142, 0.50, 0.49, 7.2, 0.19],
-        [6.1, 2.58, 0.82, -0.04, 37, -6, 43, 134, 0.488, 0.494, 7.4, 0.21],
-        [7.9, 2.86, 0.52, 0.14, 55, -13, 55, 96, 0.555, 0.52, 8.7, 0.28],
-        [8.8, 2.96, 0.37, 0.39, 56, -12, 55, 77, 0.56, 0.52, 9.6, 0.22],
-        [10.6, 3.08, 0.16, 0.89, 56.5, -12.5, 55.5, 47, 0.56, 0.50, 12, 0.21],
-        [12.5, 3.18, -0.07, 1.1, 56.5, -12.5, 55.5, 29, 0.52, 0.49, 14, 0.19],
-        [14.0, 3.38, -0.14, 1.22, 56.5, -12, 55.9, 25, 0.49, 0.51, 15, 0.18],
-        [15.8, 3.66, -0.06, 1.27, 55.9, -10.9, 58.7, 18, 0.515, 0.52, 21, 0.23],
-        [17.7, 3.96, 0.04, 1.23, 55.75, -10.85, 58.7, 15, 0.525, 0.52, 25, 0.24],
-        [20, 4.20, 0.19, 1.12, 55.65, -10.72, 58.65, 13.8, 0.54, 0.51, 27, 0.30],
+        [0, 4.21, 0.17, 1.11, 55.7, -10.78, 58.7, 14, 0.545, 0.525, 25, 0.3],
+        [3.8, 3.72, -0.06, 1.28, 55.85, -10.95, 58.7, 17, 0.53, 0.50, 22, 0.24],
+        [5.6, 3.56, -0.15, 1.29, 56.25, -11.7, 56, 24, 0.52, 0.47, 27, 0.19],
+        [8.6, 3.13, -0.02, 1.03, 56.5, -12.4, 55.5, 32, 0.53, 0.48, 18, 0.16],
+        [10.7, 2.93, 0.24, 0.60, 56, -12.7, 55.4, 56, 0.58, 0.50, 16, 0.19],
+        [12.6, 2.73, 0.43, 0.24, 54, -12, 54, 85, 0.56, 0.5, 12, 0.2],
+        [14.8, 2.54, 0.72, -0.04, 37, -6, 43, 136, 0.495, 0.50, 13, 0.20],
+        [17.3, 2.32, 0.54, 0.00, 37, -6, 43, 149, 0.505, 0.50, 12, 0.22],
+        [20, 1.88, 0.21, 0.13, 37, -6, 43, 168, 0.65, 0.48, 8, 0.25],
     ]
 )
 TRACK = PchipInterpolator(KEYS[:, 0], KEYS[:, 1:])
 
 
-class Cyclase(ProteinScene):
+class TwoMetals(ProteinScene):
     renderer = "cinematic"
     trace = OPTIONS
 
@@ -162,8 +159,9 @@ class Cyclase(ProteinScene):
 
     def seek(self, time):
         self.build()
-        t = min(20.0, max(0.0, time))
-        a, b, g, x, y, z, d, u, v, f, fog = TRACK(t)
+        elapsed = min(20.0, max(0.0, time))
+        t = 20 - elapsed
+        a, b, g, x, y, z, d, u, v, f, fog = TRACK(elapsed)
         p, c = self.p, self.camera
         pose(p, a, b, g, [x, y, z])
         # Matched movement of the surface and the ribbon model in world space.
@@ -185,7 +183,7 @@ class Cyclase(ProteinScene):
             for dash in self.dashes:
                 dash.opacity = ease(t, 15, 15.8)
                 body.append(dash)
-        self.hud.t = t
+        self.hud.t = elapsed
         return body + [self.hud]
 
 
@@ -196,9 +194,9 @@ def face(s, size, c, bold):
 
 WHITE = "#fbfaf6"
 SOFT = "#d9e3ed"
-AQUA = "#6feadd"
-LILAC = "#b2bcff"
-AMBER = "#ffc187"
+AQUA = "#8fe9ff"
+LILAC = "#ffa897"
+AMBER = "#ffcf78"
 
 
 class Titles(Annotation):
@@ -280,44 +278,35 @@ class Titles(Annotation):
             if sub:
                 txt(sub, x, y + h + 16, 35, SOFT, visible, False)
 
-        if t < 3.7:
-            a = window(-0.6, 3.54, 0.5)
-            rect(0, 0, 830, 1080, INK, (0.38 * a, 0))
-            rect(118, 271, 79, 4, AQUA, (a, a))
-            txt("PDB  1CJK", 220, 260, 33, AQUA, a)
-            txt("Adenylyl", 110, 335 + 15 * (1 - a), 139, WHITE, a)
-            txt("cyclase", 110, 475 + 15 * (1 - a), 139, WHITE, a)
-            b = window(0.2, 3.48, 0.55)
-            txt("From ATP to cyclic AMP", 115, 689 + 18 * (1 - b), 48, SOFT, b, False)
-        if 3.25 < t < 6.9:
-            pin(self.domains[0], "C1 domain", None, 108, 290, AQUA, 3.28, 6.72)
-            pin(self.domains[1], "C2 domain", None, 108, 865, LILAC, 3.57, 6.72)
-            pin(self.domains[2], "Gαs", "Activator", 1610, 228, AMBER, 3.93, 6.58, -1, 56)
-        if 7 < t < 11.9:
-            a = window(7.1, 11.68, 0.54)
-            rect(0, 0, 470, 1080, INK, (0.94 * a, 0.82 * a))
-            rect(470, 0, 390, 1080, INK, (0.82 * a, 0))
-            rect(111, 309, 76, 4, AQUA, (a, a))
-            txt("CUTAWAY", 210, 298, 32, AQUA, a)
-            txt("The active site", 106, 369 + 12 * (1 - a), 76, WHITE, a)
-            b = window(7.39, 11.6, 0.55)
-            txt("C1 and C2 form the pocket", 110, 482, 40, SOFT, b, False)
-            txt("where ATP binds.", 110, 539, 40, SOFT, b, False)
-        if 11 < t < 15.5:
-            a = window(11.28, 15.2, 0.48)
-            rect(0, 0, 634, 1080, INK, (0.94 * a, 0))
-            rect(1260, 0, 460, 1080, INK, (0, 0.9 * a))
-            rect(1720, 0, 200, 1080, INK, (0.9 * a, 0.96 * a))
-            pin(self.base, "ATP analog", "ATPαS", 1560, 845, GOLD, 11.23, 14.37, -1, 52)
-            pin(self.phosphate, "Phosphates", None, 108, 340, AMBER, 11.78, 15.09, 1, 48)
-        if t > 15:
-            a = window(15.02, 20, 0.38)
-            rect(0, 0, 550, 1080, INK, (0.86 * a, 0))
-            rect(1250, 0, 670, 1080, INK, (0, 0.96 * a))
-            pin(self.mn, "Mn²⁺", "Manganese", 110, 209, MN, 15.15, 19.94, 1, 62)
-            pin(self.mg, "Mg²⁺", "Magnesium", 1518, 722, MG, 15.47, 19.94, -1, 62)
-            b = window(16.2, 19.95, 0.46)
-            rect(0, 710, 1920, 370, INK, (0, 0.85 * b), "y")
-            txt(f"{self.separation:.2f} Å", 108, 815, 72, WHITE, b)
-            txt("between the two metal ions", 110, 920, 38, SOFT, b, False)
+        if t < 5:
+            a = window(-1, 4.88)
+            rect(0, 0, 540, 1080, INK, (0.89 * a, 0))
+            rect(1320, 0, 600, 1080, INK, (0, 0.93 * a))
+            pin(self.mn, "Mn²⁺", "Manganese", 90, 235, MN, -1, 4.5, 1, 68)
+            pin(self.mg, "Mg²⁺", "Magnesium", 1520, 700, MG, -1, 4.75, -1, 68)
+            rect(0, 700, 1920, 380, INK, (0, 0.93 * a), "y")
+            txt("ADENYLYL CYCLASE   /   1CJK", 96, 811, 37, AQUA, a)
+            txt(f"Two metals, {self.separation:.2f} Å apart", 94, 883, 67, WHITE, a)
+        if 4.65 < t < 9:
+            a = window(4.68, 8.94)
+            rect(0, 0, 610, 1080, INK, (0.9 * a, 0))
+            rect(1300, 0, 620, 1080, INK, (0, 0.96 * a))
+            pin(self.phosphate, "Phosphates", None, 80, 290, AMBER, 4.74, 8.62, 1, 53)
+            pin(self.base, "ATP analog", "ATPαS", 1525, 793, GOLD, 5.12, 8.9, -1, 54)
+        if 8.8 < t < 14:
+            a = window(8.87, 13.82)
+            rect(0, 0, 820, 1080, INK, (0.99 * a, 0))
+            txt("CUTAWAY", 91, 372, 39, AQUA, a)
+            txt("The pocket", 86, 446, 87, WHITE, a)
+            txt("Two domains meet here.", 90, 575, 39, SOFT, a, False)
+        if 14 < t < 18:
+            pin(self.domains[0], "C1", None, 136, 278, AQUA, 14.05, 17.74)
+            pin(self.domains[1], "C2", None, 176, 803, LILAC, 14.22, 17.84)
+            pin(self.domains[2], "Gαs", "Activator", 1610, 228, AMBER, 14.47, 17.86, -1, 56)
+        if t > 17.7:
+            a = window(17.72, 21)
+            rect(0, 0, 860, 1080, INK, (0.78 * a, 0))
+            txt("ADENYLYL CYCLASE", 100, 365, 42, AQUA, a)
+            txt("ATP → cAMP", 94, 450, 101, WHITE, a)
+            txt("PDB   1CJK", 99, 602, 38, SOFT, a, False)
         return AnnotationLayout(texts, lines, triangles=np.array(tris) if tris else None)

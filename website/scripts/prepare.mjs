@@ -8,6 +8,7 @@ import {
   readFile,
 } from "node:fs/promises";
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 execFileSync(
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"),
   ["../scripts/build_reference.py", "--check"],
@@ -96,12 +97,27 @@ const catalog = JSON.parse(
 const gallery = JSON.parse(
   await readFile("public/media/gallery/manifest.json", "utf8"),
 );
+const galleryIds = catalog.examples.map(({ id }) => id);
+if (
+  new Set(galleryIds).size !== galleryIds.length ||
+  !isDeepStrictEqual(Object.keys(gallery), galleryIds)
+)
+  throw new Error("Gallery manifest IDs and order must match the catalog.");
+const galleryFiles = new Set();
 await mkdir(`${target}/gallery`, { recursive: true });
-for (const { id, compare, file } of catalog.examples) {
+for (const { poster, ...entry } of catalog.examples) {
+  const { id, compare, file } = entry;
   const example = gallery[id];
-  if (!example)
+  if (
+    !example ||
+    !catalog.categories.some((category) => category.id === entry.category) ||
+    Object.entries(entry).some(
+      ([key, value]) => !isDeepStrictEqual(example[key], value),
+    ) ||
+    Boolean(compare) !== Boolean(example.variants)
+  )
     throw new Error(
-      `Gallery example ${id} is not rendered. Run scripts/render_gallery.py --only ${id}.`,
+      `Gallery example ${id} needs a refresh. Run scripts/render_gallery.py --only ${id}.`,
     );
   for (const [file, expected] of Object.entries(example.dependencies)) {
     if ((await hash(`../${file}`)) !== expected)
@@ -120,13 +136,18 @@ for (const { id, compare, file } of catalog.examples) {
   const modes = compare ? ["preview", "base", "cinematic"] : ["base"];
   for (const mode of modes) {
     const clip = compare ? example.variants?.[mode] : example;
+    const stem = `${id}${compare ? "-" + mode : ""}`;
     if (
       !clip ||
       clip.duration !== example.duration ||
       Math.round(clip.duration * clip.fps) !== clip.frames ||
-      !clip.video.endsWith(`/${id}${compare ? "-" + mode : ""}.mp4`)
+      clip.video !== `media/gallery/${stem}.mp4` ||
+      clip.poster !== `media/gallery/${stem}.jpg` ||
+      Math.abs(clip.poster_time - (poster ?? 0)) > 0.501 / clip.fps
     )
       throw new Error(`Missing or mistimed ${mode} render for ${id}`);
+    galleryFiles.add(`${stem}.mp4`);
+    galleryFiles.add(`${stem}.jpg`);
     for (const [path, expected] of [
       [clip.video, clip.video_sha256],
       [clip.poster, clip.poster_sha256],
@@ -135,5 +156,9 @@ for (const { id, compare, file } of catalog.examples) {
         throw new Error(`Gallery asset changed or is incomplete: ${path}`);
     }
   }
+}
+for (const name of await readdir("public/media/gallery")) {
+  if (/\.(mp4|jpg)$/i.test(name) && !galleryFiles.has(name))
+    throw new Error(`Retired gallery asset still present: ${name}`);
 }
 console.log(`Checked ${catalog.examples.length} gallery examples.`);

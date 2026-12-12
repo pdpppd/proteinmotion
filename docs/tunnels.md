@@ -8,7 +8,7 @@ Cutaways, tunnels, and the depth-cue animation work in the native renderer, Stud
 
 This film uses GroEL–GroES, PDB 1AON. It compares the ADP pocket of subunit A, 21 Å beneath the outer surface of the ring, with residues on the ring's inner wall, 44 Å beneath it. It then shows the tunnel in a side view with the rest of the complex ghosted, flies down it, and carves the molecular surface.
 
-```bash output=gallery-depth-tunnels
+```bash output=command-depth-tunnels
 proteinmotion render examples/depth_tunnels.py DepthTunnels --fps 60 -o tunnels.mp4
 ```
 

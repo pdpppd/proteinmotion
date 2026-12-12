@@ -4797,7 +4797,7 @@
       ],
       "attributes": {},
       "guide": "tunnels",
-      "example": "gallery-depth-tunnels",
+      "example": "command-depth-tunnels",
       "alias": null,
       "members": [
         {
@@ -4996,7 +4996,7 @@
       ],
       "attributes": {},
       "guide": "tunnels",
-      "example": "gallery-depth-tunnels",
+      "example": "command-depth-tunnels",
       "alias": null,
       "members": [
         {
@@ -6182,7 +6182,7 @@
       ],
       "attributes": {},
       "guide": "threading",
-      "example": "gallery-thread-hemoglobin",
+      "example": "command-thread-hemoglobin",
       "alias": null,
       "members": [
         {
@@ -6438,7 +6438,7 @@
       ],
       "attributes": {},
       "guide": "threading",
-      "example": "gallery-thread-hemoglobin",
+      "example": "command-thread-hemoglobin",
       "alias": null,
       "members": [
         {
@@ -11388,7 +11388,7 @@
       "bases": [],
       "attributes": {},
       "guide": "morphing",
-      "example": "gallery-morph",
+      "example": "command-morph",
       "alias": null,
       "members": [],
       "extra_parameters": []
@@ -11508,7 +11508,7 @@
       ],
       "attributes": {},
       "guide": "morphing",
-      "example": "gallery-morph",
+      "example": "command-morph",
       "alias": null,
       "members": [
         {
@@ -21147,7 +21147,7 @@
       ],
       "attributes": {},
       "guide": "morphing",
-      "example": "gallery-hemoglobin-morph",
+      "example": "command-hemoglobin-morph",
       "alias": null,
       "members": [
         {
@@ -21317,7 +21317,7 @@
         "core_rmsd": "Root-mean-square deviation of the rigid core after superposition, in Å."
       },
       "guide": "morphing",
-      "example": "gallery-hemoglobin-morph",
+      "example": "command-hemoglobin-morph",
       "alias": null,
       "members": [
         {
@@ -21378,7 +21378,7 @@
       "bases": [],
       "attributes": {},
       "guide": "morphing",
-      "example": "gallery-hemoglobin-morph",
+      "example": "command-hemoglobin-morph",
       "alias": null,
       "members": [],
       "extra_parameters": []
@@ -21441,7 +21441,7 @@
       "bases": [],
       "attributes": {},
       "guide": "morphing",
-      "example": "gallery-adenylate-kinase-morph",
+      "example": "command-adenylate-kinase-morph",
       "alias": null,
       "members": [],
       "extra_parameters": []
@@ -21501,7 +21501,7 @@
         "translation": "Shift along the axis in Å."
       },
       "guide": "morphing",
-      "example": "gallery-adenylate-kinase-morph",
+      "example": "command-adenylate-kinase-morph",
       "alias": null,
       "members": [],
       "extra_parameters": []
@@ -22075,7 +22075,7 @@
     }
   ],
   "dependencies": {
-    "docs/reference/catalog.json": "66cef32031dc5097ad7faf71c1bed4d0eb6494cc3bc4290f6239801254b19374",
+    "docs/reference/catalog.json": "165b45840eb8e2299d1049b45ed4c73d6150c412e2a66d53e98ba3c49a937e37",
     "scripts/build_reference.py": "a50a8ba9cbfb80c7e1ccbcb39351b1f52d57d4aa9af559a08dab9fca7ea4b8ed",
     "src/proteinmotion/__init__.py": "96f16e955f0f7fc6ab1c5b496d2aa988178f5de2c18aff914c02c4743e09510b",
     "src/proteinmotion/animation.py": "8e9a8a79643d9f047fed475865a4554b8c21ca071fae228a37ba78cf34f6dac6",

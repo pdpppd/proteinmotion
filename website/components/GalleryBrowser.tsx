@@ -63,12 +63,7 @@ export default function GalleryBrowser({
         wanted && categories.some((c) => c.id === wanted) ? wanted : ALL,
       );
       const hash = window.location.hash.slice(1);
-      const id = items.some((i) => i.id === hash)
-        ? hash
-        : items.some((i) => i.id === `film-${hash}`)
-          ? `film-${hash}`
-          : null;
-      setOpenId(id);
+      setOpenId(items.some((i) => i.id === hash) ? hash : null);
     };
     sync();
     window.addEventListener("popstate", sync);
@@ -506,7 +501,7 @@ function Detail({
             <span className="font-mono text-[10px] text-muted">
               {item.pdb && `${item.pdb} · `}
               {seconds(item.duration)}
-              {item.fps ? " · " + (clip?.fps ?? item.fps) + " fps" : ""}
+              {" · " + (clip?.fps ?? item.fps) + " fps"}
             </span>
           </div>
         </div>
@@ -520,26 +515,21 @@ function Detail({
               __html: clip?.commandHTML ?? item.commandHTML,
             }}
           />
-          {item.codeHTML && (
-            <>
-              <p className="example-label">
-                Scene{" "}
-                {item.script && (
-                  <a
-                    href={item.script}
-                    download
-                    className="inline-flex min-h-11 items-center gap-1 text-accent"
-                  >
-                    <DownloadIcon /> Download Python
-                  </a>
-                )}
-              </p>
-              <div
-                className="gallery-code"
-                dangerouslySetInnerHTML={{ __html: item.codeHTML }}
-              />
-            </>
-          )}
+
+          <p className="example-label">
+            Scene{" "}
+            <a
+              href={item.script}
+              download
+              className="inline-flex min-h-11 items-center gap-1 text-accent"
+            >
+              <DownloadIcon /> Download Python
+            </a>
+          </p>
+          <div
+            className="gallery-code"
+            dangerouslySetInnerHTML={{ __html: item.codeHTML }}
+          />
         </div>
       </div>
     </dialog>

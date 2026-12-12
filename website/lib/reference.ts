@@ -1,6 +1,5 @@
 import data from "./reference-data.json";
 import rendered from "../public/media/docs/manifest.json";
-import { demoCommand, demos } from "./config";
 import { docExample } from "./doc-examples";
 
 export type Parameter = {
@@ -89,10 +88,10 @@ export const referenceSearch = () => [
   ]),
 ];
 export function referenceExample(id: string) {
-  if (id.startsWith("gallery-")) {
-    const demo = demos.find((d) => d.id === id.slice(8));
-    if (!demo) throw new Error(`Unknown reference example ${id}`);
-    return `\`\`\`bash output=${id}\n${demoCommand(demo)}\n\`\`\``;
+  if (id.startsWith("command-")) {
+    const key = id.slice("command-".length);
+    const { source, scene } = rendered[key as keyof typeof rendered];
+    return `\`\`\`bash output=${id}\nproteinmotion render ${source} ${scene} --mode base --width 1280 --height 720 --fps 60 -o ${key}.mp4\n\`\`\``;
   }
   // The existing renderer validates this exact source against its clip manifest.
   const example = docExampleForReference(id);

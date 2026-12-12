@@ -23,7 +23,8 @@ export default function Gallery() {
             Molecular film gallery
           </h1>
           <p className="mt-2 text-[15px] text-muted sm:mt-3">
-            Switch render modes without losing your place in the film.
+            Switch between Preview, Base and Cinematic on the six featured
+            films.
           </p>
         </div>
         <Link

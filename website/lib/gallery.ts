@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asset, demoCommand, demos, repo } from "./config";
+import { asset, repo } from "./config";
 import { codeHTML } from "./content";
 
 type Category = { id: string; title: string; description: string };
@@ -47,8 +47,8 @@ export type GalleryItem = {
     Mode,
     Omit<Clip, "video_sha256" | "poster_sha256"> & { commandHTML: string }
   >;
-  script?: string;
-  fps?: number;
+  script: string;
+  fps: number;
   sourceUrl: string;
   sourceLabel: string;
   codeHTML: string;
@@ -60,13 +60,6 @@ export type GalleryCategory = Category & { count: number };
 const root = path.join(process.cwd(), "..");
 const read = <T>(file: string): T =>
   JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
-
-export const FILMS: Category = {
-  id: "films",
-  title: "Films",
-  description:
-    "Longer examples from the archive, combining multiple techniques in one story.",
-};
 
 /** Names a scene imports from proteinmotion, so API names find their examples. */
 const imports = (code: string) =>
@@ -105,7 +98,7 @@ export function galleryData() {
     device: clip.device,
     commandHTML: codeHTML(command(item, mode, clip), "bash"),
   });
-  const focused: GalleryItem[] = rendered.map((item) => ({
+  const items: GalleryItem[] = rendered.map((item) => ({
     id: item.id,
     category: item.category,
     title: item.title,
@@ -139,44 +132,18 @@ export function galleryData() {
       .join(" ")
       .toLowerCase(),
   }));
-  const films: GalleryItem[] = demos.map((demo) => ({
-    id: `film-${demo.id}`,
-    category: FILMS.id,
-    title: demo.title,
-    summary: demo.detail,
-    tags: demo.label
-      .split("·")
-      .map((tag) => tag.trim().toLowerCase())
-      .filter(Boolean),
-    pdb: demo.pdb,
-    duration: Number.parseFloat(demo.duration),
-    video: asset(`media/${demo.file}.mp4`),
-    poster: asset(`media/${demo.file}.jpg`),
-    sourceUrl: `${repo}/blob/main/${demo.source}`,
-    sourceLabel: demo.source,
-    codeHTML: "",
-    commandHTML: codeHTML(demoCommand(demo), "bash"),
-    search: [demo.title, demo.detail, demo.label, demo.pdb, demo.scene]
-      .join(" ")
-      .toLowerCase(),
+  const categories: GalleryCategory[] = catalog.categories.map((category) => ({
+    ...category,
+    count: items.filter((item) => item.category === category.id).length,
   }));
-  const items = [...focused, ...films];
-  const categories: GalleryCategory[] = [...catalog.categories, FILMS].map(
-    (category) => ({
-      ...category,
-      count: items.filter((item) => item.category === category.id).length,
-    }),
-  );
   return { items, categories };
 }
 
 /** Header search entries that open a gallery example. */
 export const gallerySearch = () =>
-  galleryData()
-    .items.filter((item) => item.category !== FILMS.id)
-    .map((item) => ({
-      title: `${item.title} (gallery)`,
-      href: `/gallery/#${item.id}`,
-      description: item.summary,
-      text: item.tags.join(" "),
-    }));
+  galleryData().items.map((item) => ({
+    title: `${item.title} (gallery)`,
+    href: `/gallery/#${item.id}`,
+    description: item.summary,
+    text: item.tags.join(" "),
+  }));

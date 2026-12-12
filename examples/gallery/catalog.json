@@ -2,8 +2,13 @@
   "categories": [
     {
       "id": "featured",
-      "title": "Featured scenes",
-      "description": "Six short films with matching Preview, Base and Cinematic renders. Switch modes at any point in a shot."
+      "title": "Featured films",
+      "description": "Six journeys at three levels of detail. Switch render modes mid-shot to compare lighting, depth and motion."
+    },
+    {
+      "id": "films",
+      "title": "Films",
+      "description": "Molecular stories built from coordinates, moving cameras, annotations and live measurements. Each film includes its complete Python scene."
     },
     {
       "id": "basics",
@@ -53,718 +58,1215 @@
   ],
   "examples": [
     {
-      "id": "cyclase",
+      "id": "two-metals",
       "category": "featured",
       "file": "cyclase.py",
-      "scene": "Cyclase",
-      "title": "Inside adenylyl cyclase",
-      "summary": "Follow the camera through a cutaway into the catalytic pocket. Callouts track the ATP analogue and a ruler measures the gap between two metal ions.",
+      "scene": "TwoMetals",
+      "title": "Two metals in adenylyl cyclase",
+      "summary": "Start between manganese and magnesium. Follow the ATP analogue out through a cutaway to see the two domains that form the pocket and the G protein alongside them.",
       "tags": [
-        "cutaway",
+        "metal ions",
         "callouts",
-        "Distance",
+        "cutaway",
         "surface",
-        "depth of field",
         "ATP",
-        "cAMP"
+        "cAMP",
+        "Distance"
       ],
       "pdb": "1CJK",
-      "poster": 10.7,
+      "poster": 2.4,
       "compare": true
     },
     {
-      "id": "heme",
+      "id": "left-turn",
       "category": "featured",
-      "file": "../trace_heme.py",
-      "scene": "HemeFocus",
-      "title": "Iron in focus",
-      "summary": "Move from the surrounding helices to the iron at the center of a heme group in hemoglobin.",
+      "file": "left_turn.py",
+      "scene": "LeftTurn",
+      "title": "The left-handed helix",
+      "summary": "A Z-DNA six-base-pair duplex turns past the lens. Follow the zigzag backbone to the two spermine molecules, then pull focus onto one of them.",
       "tags": [
-        "lens",
-        "FocusPull",
-        "depth of field",
-        "heme",
-        "iron"
+        "Z-DNA",
+        "spermine",
+        "ligands",
+        "base rings",
+        "depth of field"
       ],
-      "pdb": "4HHB",
-      "poster": 4.1,
+      "pdb": "2DCG",
+      "poster": 4.8,
       "compare": true
     },
     {
-      "id": "duplex",
+      "id": "cadmium",
       "category": "featured",
-      "file": "duplex.py",
-      "scene": "Duplex",
-      "title": "Along the double helix",
-      "summary": "Glide past twelve base pairs of B-DNA. The colored rings follow the orientation of each base in the crystal.",
+      "file": "cadmium.py",
+      "scene": "Cadmium",
+      "title": "Cadmium in the loop",
+      "summary": "Two EF-hands in troponin C hold cadmium in this crystal. Glide from the pair into site IV as the nearby side chains appear.",
       "tags": [
-        "DNA",
-        "rings",
-        "nucleic acid",
-        "orbit"
-      ],
-      "pdb": "1BNA",
-      "poster": 2.1,
-      "compare": true
-    },
-    {
-      "id": "aperture",
-      "category": "featured",
-      "file": "aperture.py",
-      "scene": "Aperture",
-      "title": "Beneath the surface",
-      "summary": "Open a window through the solvent-excluded surface of a ribose-binding protein. The camera moves in while the structure stays fixed.",
-      "tags": [
-        "surface",
-        "Reveal",
-        "cutaway",
-        "ligand",
+        "troponin C",
+        "EF-hand",
+        "side chains",
+        "ions",
         "FocusPull"
       ],
-      "pdb": "2DRI",
-      "poster": 5.2,
+      "pdb": "1NCX",
+      "poster": 6.8,
       "compare": true
     },
     {
-      "id": "hinge",
+      "id": "lid-window",
       "category": "featured",
-      "file": "hinge.py",
-      "scene": "Hinge",
-      "title": "A kinase closes",
-      "summary": "Watch the gold lid and teal domain of adenylate kinase close around Ap5A. A morph interpolates between two crystal structures.",
+      "file": "lid_window.py",
+      "scene": "LidWindow",
+      "title": "Beneath the kinase lid",
+      "summary": "An opening in the solvent-excluded surface exposes Ap5A. Shift focus down the ligand as it spans the closed adenylate kinase cleft.",
       "tags": [
+        "Ap5A",
+        "surface",
+        "ligands",
+        "cutaway",
+        "Reveal",
+        "depth of field"
+      ],
+      "pdb": "1AKE",
+      "poster": 7,
+      "compare": true
+    },
+    {
+      "id": "oxygen-shift",
+      "category": "featured",
+      "file": "oxygen_shift.py",
+      "scene": "OxygenShift",
+      "title": "Hemoglobin in two states",
+      "summary": "Anchor one pair of subunits and watch the other pair turn. The motion interpolates between deoxy and oxy crystal structures.",
+      "tags": [
+        "tetramer",
+        "alignment",
         "StructureMorph",
         "domain motion",
-        "interpolation"
+        "oxygen"
       ],
-      "pdb": "4AKE · 1AKE",
-      "poster": 5.4,
+      "pdb": "2DN2 · 2DN1",
+      "poster": 5.8,
       "compare": true
     },
     {
-      "id": "calcium",
+      "id": "elbow",
       "category": "featured",
-      "file": "calcium.py",
-      "scene": "Calcium",
-      "title": "A calcium pocket",
-      "summary": "See which side chains surround the first calcium ion in calmodulin. The scene selects residues within 3 Å of the ion.",
+      "file": "elbow.py",
+      "scene": "Elbow",
+      "title": "Around the RNA elbow",
+      "summary": "Travel from the anticodon loop to the opposite end of yeast transfer RNA. The last three nucleotides form the CCA tail.",
       "tags": [
-        "calmodulin",
-        "ShowSideChains",
+        "transfer RNA",
+        "base rings",
+        "anticodon",
+        "CCA",
+        "FocusPull"
+      ],
+      "pdb": "1EHZ",
+      "poster": 4.2,
+      "compare": true
+    },
+    {
+      "id": "heptagon",
+      "category": "films",
+      "file": "heptagon.py",
+      "scene": "Heptagon",
+      "title": "The sevenfold cap",
+      "summary": "View GroES along its ring axis. A wave of color picks out the seven subunits, then the camera singles out chain O.",
+      "tags": [
+        "symmetry",
+        "assembly",
+        "GroES",
+        "Colorize",
+        "highlight"
+      ],
+      "pdb": "1AON",
+      "poster": 7.86
+    },
+    {
+      "id": "four-sites",
+      "category": "films",
+      "file": "four_sites.py",
+      "scene": "FourSites",
+      "title": "Calcium in pairs",
+      "summary": "Visit the two lobes of calcium-bound calmodulin. Each shot measures the separation between the two deposited ions in that lobe.",
+      "tags": [
+        "distance",
         "EF-hand",
-        "ions"
+        "calcium",
+        "ShowSideChains"
       ],
       "pdb": "1CLL",
-      "poster": 4.25,
-      "compare": true
+      "poster": 7.7
     },
     {
-      "id": "representations",
-      "category": "basics",
-      "file": "representations.py",
-      "scene": "Representations",
-      "title": "Representations",
-      "summary": "Blend one protein through cartoon, ribbon, ball-and-stick, and solvent-excluded surface views.",
+      "id": "hinge-angle",
+      "category": "films",
+      "file": "hinge_angle.py",
+      "scene": "HingeAngle",
+      "title": "The angle of closure",
+      "summary": "Estimate the turn of the lid relative to the CORE, then view an illustrative morph along the fitted rotation axis. The number describes the two endpoints.",
       "tags": [
-        "Representation",
-        "cartoon",
-        "ribbon",
-        "ball_and_stick",
-        "surface"
+        "domain motion",
+        "angle",
+        "StructureMorph",
+        "hinge"
       ],
-      "pdb": "1UBQ",
-      "poster": 5.2
-    },
-    {
-      "id": "camera",
-      "category": "basics",
-      "file": "camera.py",
-      "scene": "CameraMoves",
-      "title": "Camera moves",
-      "summary": "Orbit and zoom the camera, ease it onto the helix, and return to the whole protein.",
-      "tags": [
-        "camera.animate.orbit",
-        "zoom",
-        "focus"
-      ],
-      "pdb": "1UBQ",
-      "poster": 6.5
-    },
-    {
-      "id": "transforms",
-      "category": "basics",
-      "file": "transforms.py",
-      "scene": "Transforms",
-      "title": "Fades and transforms",
-      "summary": "Fade proteins in and out, rotate them about any axis, and shift or scale them in the scene.",
-      "tags": [
-        "FadeIn",
-        "FadeOut",
-        "Rotate",
-        "shift",
-        "scale"
-      ],
-      "pdb": "1UBQ · 1PGA",
+      "pdb": "4AKE · 1AKE",
       "poster": 8
     },
     {
-      "id": "timing",
-      "category": "basics",
-      "file": "timing.py",
-      "scene": "IndependentTiming",
-      "title": "Independent timing",
-      "summary": "Give concurrent actions their own durations and delays inside one play() call.",
+      "id": "trio",
+      "category": "films",
+      "file": "trio.py",
+      "scene": "Trio",
+      "title": "Three residues, one patch",
+      "summary": "Watch Leu8, Ile44 and Val70 move together on the ubiquitin surface across a subset of NMR conformations. Residue labels follow their anchors.",
       "tags": [
-        "during",
-        "MolecularStyle",
-        "selection algebra"
+        "NMR",
+        "labels",
+        "trajectory",
+        "hydrophobic patch"
       ],
-      "pdb": "1UBQ",
-      "poster": 4.8
+      "pdb": "2K39",
+      "poster": 8.5
     },
     {
-      "id": "assembly",
-      "category": "basics",
-      "file": "assembly.py",
-      "scene": "LargeAssembly",
-      "title": "Large assemblies",
-      "summary": "Render all 21 chains of GroEL–GroES, ghost all but one subunit, and look down the barrel.",
+      "id": "two-ends",
+      "category": "films",
+      "file": "two_ends.py",
+      "scene": "TwoEnds",
+      "title": "From end to end",
+      "summary": "Trace an entire DNA strand from C1 to G12, pausing at the A–T core of the duplex. End labels follow the selected bases.",
       "tags": [
-        "chain colors",
-        "SetOpacity",
-        "8,000 residues"
+        "DNA",
+        "sequence",
+        "base styles",
+        "labels"
+      ],
+      "pdb": "1BNA",
+      "poster": 7.36
+    },
+    {
+      "id": "nucleotide",
+      "category": "films",
+      "file": "nucleotide.py",
+      "scene": "Nucleotide",
+      "title": "The activator’s nucleotide",
+      "summary": "Isolate Gαs from the cyclase complex, then enter its nucleotide pocket. The model shows a bound GTP analogue and a magnesium ion.",
+      "tags": [
+        "G protein",
+        "GSP",
+        "ligand",
+        "magnesium"
+      ],
+      "pdb": "1CJK",
+      "poster": 8.2
+    },
+    {
+      "id": "steps",
+      "category": "films",
+      "file": "steps.py",
+      "scene": "Steps",
+      "title": "A polyamine across DNA",
+      "summary": "Track one spermine molecule in Z-DNA. The slabs give way to atom detail around nucleotides within 3.5 Å of the ligand.",
+      "tags": [
+        "spermine",
+        "atoms",
+        "Z-DNA",
+        "BaseStyle"
+      ],
+      "pdb": "2DCG",
+      "poster": 8
+    },
+    {
+      "id": "reading-frame",
+      "category": "films",
+      "file": "reading_frame.py",
+      "scene": "ReadingFrame",
+      "title": "Reading three bases",
+      "summary": "Find residues 34–36 of yeast phenylalanine tRNA. A ring view gives way to the atoms of this anticodon triplet.",
+      "tags": [
+        "RNA",
+        "anticodon",
+        "modified nucleotide",
+        "labels"
+      ],
+      "pdb": "1EHZ",
+      "poster": 7.8
+    },
+    {
+      "id": "gate",
+      "category": "films",
+      "file": "gate.py",
+      "scene": "Gate",
+      "title": "The ribose gate",
+      "summary": "Open a window in a golden shell, switch to the ribbon model beneath it, then identify four residues at the binding site.",
+      "tags": [
+        "ribose",
+        "cutaway",
+        "labels",
+        "Representation"
+      ],
+      "pdb": "2DRI",
+      "poster": 10.5
+    },
+    {
+      "id": "pore",
+      "category": "films",
+      "file": "pore.py",
+      "scene": "Pore",
+      "title": "Inside a GroEL ring",
+      "summary": "Circle the seven subunits of the ADP-bearing GroEL ring. A top view reveals the central opening before the camera finds one bound nucleotide.",
+      "tags": [
+        "GroEL",
+        "ADP",
+        "assembly",
+        "ring"
       ],
       "pdb": "1AON",
-      "poster": 5.5
+      "poster": 4.4
     },
     {
-      "id": "color-schemes",
-      "category": "style",
-      "file": "color_schemes.py",
-      "scene": "ColorSchemes",
-      "title": "Color schemes",
-      "summary": "Blend a tetramer between secondary-structure, rainbow, chain, and hydropathy palettes.",
+      "id": "compare-base",
+      "category": "films",
+      "file": "compare_base.py",
+      "scene": "CompareBase",
+      "title": "Rods beside rings",
+      "summary": "Turn two synchronized copies of the same DNA duplex. The ladder emphasizes strand pairing while filled rings preserve the base planes.",
       "tags": [
-        "color",
-        "secondary",
-        "rainbow",
-        "chain",
-        "hydropathy"
+        "DNA",
+        "BaseStyle",
+        "comparison",
+        "Rotate"
       ],
-      "pdb": "4HHB",
-      "poster": 5.6
+      "pdb": "1BNA",
+      "poster": 6.9
     },
     {
-      "id": "residue-colors",
-      "category": "style",
-      "file": "residue_colors.py",
-      "scene": "ResidueColors",
-      "title": "Residue colors",
-      "summary": "Tint selected residues one after another, then restore the original palette.",
-      "tags": [
-        "Colorize",
-        "residue_delay"
-      ],
-      "pdb": "1UBQ",
-      "poster": 5
-    },
-    {
-      "id": "opacity",
-      "category": "style",
-      "file": "opacity.py",
-      "scene": "Opacity",
-      "title": "Transparency",
-      "summary": "Ghost everything except the β sheet, grow its side chains, then fade the whole protein.",
-      "tags": [
-        "SetOpacity",
-        "~region",
-        "ShowSideChains"
-      ],
-      "pdb": "1UBQ",
-      "poster": 4.6
-    },
-    {
-      "id": "surfaces",
-      "category": "style",
-      "file": "surfaces.py",
-      "scene": "SurfaceKinds",
-      "title": "Molecular surfaces",
-      "summary": "Van der Waals, solvent-accessible, and solvent-excluded surfaces side by side, then colored by hydropathy.",
+      "id": "outline",
+      "category": "films",
+      "file": "outline.py",
+      "scene": "Outline",
+      "title": "The space a protein occupies",
+      "summary": "Compare the path of a ribbon with the solvent-excluded surface enclosing the same protein G coordinates.",
       "tags": [
         "surface",
-        "vdw",
-        "sas",
-        "ses",
-        "hydropathy"
+        "cartoon",
+        "comparison",
+        "Rotate"
+      ],
+      "pdb": "1PGA",
+      "poster": 6.9
+    },
+    {
+      "id": "fine-print",
+      "category": "films",
+      "file": "fine_print.py",
+      "scene": "FinePrint",
+      "title": "One helix in two languages",
+      "summary": "Strip away the surrounding fold. Compare the helix in a ribbon drawing with the same residues drawn atom by atom.",
+      "tags": [
+        "helix",
+        "atoms",
+        "ribbon",
+        "comparison",
+        "Rotate"
       ],
       "pdb": "1UBQ",
-      "poster": 5
+      "poster": 6.9
     },
     {
-      "id": "lighting",
-      "category": "style",
-      "file": "lighting.py",
-      "scene": [
-        "StudioLighting",
-        "SoftLighting",
-        "DramaticLighting",
-        "FlatLighting"
-      ],
-      "title": "Lighting presets",
-      "summary": "The studio, soft, dramatic, and flat lighting presets on the same surface.",
+      "id": "maps",
+      "category": "films",
+      "file": "maps.py",
+      "scene": "Maps",
+      "title": "Sequence versus structure",
+      "summary": "Two copies of the closed kinase rotate together. One follows sequence order while the other uses helix, strand and loop colors.",
       "tags": [
-        "StudioLook",
-        "lighting"
+        "rainbow",
+        "secondary structure",
+        "comparison",
+        "Rotate"
       ],
-      "pdb": "2DRI",
-      "poster": 3
+      "pdb": "1AKE",
+      "poster": 6.9
     },
     {
-      "id": "materials",
-      "category": "style",
-      "file": "materials.py",
-      "scene": [
-        "RoughMaterial",
-        "MediumMaterial",
-        "GlossyMaterial",
-        "FilmEffects"
-      ],
-      "title": "Materials and film effects",
-      "summary": "Rough, medium, and glossy materials, and the film recipe with grain, bloom, and halation.",
+      "id": "pairs",
+      "category": "films",
+      "file": "pairs.py",
+      "scene": "Pairs",
+      "title": "Two subunits in isolation",
+      "summary": "Compare the alpha and beta chains of a single hemoglobin dimer in their deposited orientations. The unselected partner remains faintly visible.",
       "tags": [
-        "StudioLook",
-        "material",
-        "effects",
-        "grain",
-        "bloom",
-        "halation"
+        "chain selection",
+        "heme",
+        "comparison",
+        "Rotate"
       ],
-      "pdb": "2DRI",
-      "poster": 3
+      "pdb": "4HHB",
+      "poster": 6.9
     },
     {
-      "id": "highlights",
-      "category": "annotate",
-      "file": "highlights.py",
-      "scene": "Highlights",
-      "title": "Region highlights",
-      "summary": "Mark a helix with a translucent sphere, a wire box, and an atom halo.",
+      "id": "skeleton",
+      "category": "films",
+      "file": "skeleton.py",
+      "scene": "Skeleton",
+      "title": "Under the bases",
+      "summary": "RNA rods expose the relative directions of the bases. The neighboring model has just the traced backbone, making the elbow easy to follow.",
       "tags": [
-        "highlight",
-        "sphere",
-        "box",
-        "atoms"
+        "RNA",
+        "backbone",
+        "comparison",
+        "Rotate"
       ],
-      "pdb": "1UBQ",
-      "poster": 4.1
+      "pdb": "1EHZ",
+      "poster": 6.9
     },
     {
-      "id": "callouts",
-      "category": "annotate",
-      "file": "callouts.py",
-      "scene": "Callouts",
-      "title": "Callouts and residue labels",
-      "summary": "Point to the helix with a callout, then label the Leu8–Ile44–Val70 hydrophobic patch.",
+      "id": "forskolin",
+      "category": "films",
+      "file": "forskolin.py",
+      "scene": "Forskolin",
+      "title": "Beyond the active site",
+      "summary": "Trace forskolin in the adenylyl cyclase complex. The side chains shown around it belong to the two catalytic fragments.",
       "tags": [
+        "FOK",
+        "ligand",
+        "macro",
         "callout",
-        "label_residues",
-        "Write"
+        "side chains"
       ],
-      "pdb": "1UBQ",
-      "poster": 7.6
+      "pdb": "1CJK",
+      "poster": 8.6
     },
     {
-      "id": "text",
-      "category": "annotate",
-      "file": "text.py",
-      "scene": "TextAnimation",
-      "title": "Text",
-      "summary": "Write glyph outlines, stack captions, move text, and change a string in place.",
+      "id": "prosthetic",
+      "category": "films",
+      "file": "prosthetic.py",
+      "scene": "Prosthetic",
+      "title": "The beta heme",
+      "summary": "Leave the beta subunit outline and move into its heme group. Side chains appear around the metal-bearing plane.",
       "tags": [
-        "Text",
-        "TextGroup",
-        "Write",
-        "Unwrite",
-        "set_text"
+        "iron",
+        "beta chain",
+        "macro",
+        "callout",
+        "side chains"
+      ],
+      "pdb": "4HHB",
+      "poster": 8.6
+    },
+    {
+      "id": "magnesium",
+      "category": "films",
+      "file": "magnesium.py",
+      "scene": "Magnesium",
+      "title": "Magnesium beside ADP",
+      "summary": "Move from a GroEL subunit to the deposited magnesium site. The nucleotide remains in view as the camera changes angle.",
+      "tags": [
+        "magnesium",
+        "ADP",
+        "macro",
+        "callout",
+        "side chains"
+      ],
+      "pdb": "1AON",
+      "poster": 8.6
+    },
+    {
+      "id": "ef-three",
+      "category": "films",
+      "file": "ef_three.py",
+      "scene": "EfThree",
+      "title": "The third EF-hand",
+      "summary": "In this crystal of troponin C, the ion at site III is cadmium. Isolate its local environment and rotate through the neighboring side chains.",
+      "tags": [
+        "ion",
+        "EF-hand",
+        "macro",
+        "callout",
+        "side chains"
+      ],
+      "pdb": "1NCX",
+      "poster": 8.6
+    },
+    {
+      "id": "last-site",
+      "category": "films",
+      "file": "last_site.py",
+      "scene": "LastSite",
+      "title": "At the C-terminal end",
+      "summary": "Move through the C-terminal lobe of calmodulin to calcium 152. The camera uses the ion itself as the center of rotation.",
+      "tags": [
+        "Ca",
+        "EF-hand",
+        "macro",
+        "callout",
+        "side chains"
+      ],
+      "pdb": "1CLL",
+      "poster": 8.6
+    },
+    {
+      "id": "stride",
+      "category": "films",
+      "file": "stride.py",
+      "scene": "Stride",
+      "title": "Eighteen steps",
+      "summary": "Wind the first half of a short alanine chain into a helix. Follow the boundary between the extended and helical segments as the second half turns.",
+      "tags": [
+        "SetTorsions",
+        "peptide",
+        "helix",
+        "backbone"
+      ],
+      "pdb": "Built peptide",
+      "poster": 6.8
+    },
+    {
+      "id": "inside-out",
+      "category": "films",
+      "file": "inside_out.py",
+      "scene": "InsideOut",
+      "title": "From the inside out",
+      "summary": "Start with the single tryptophan in protein G. Add a shell of neighboring residues, restore the rest of the fold and finish at its surface.",
+      "tags": [
+        "selection",
+        "ShowSideChains",
+        "Representation"
+      ],
+      "pdb": "1PGA",
+      "poster": 5.7
+    },
+    {
+      "id": "tensor",
+      "category": "films",
+      "file": "tensor.py",
+      "scene": "Tensor",
+      "title": "Contacts at a hairpin",
+      "summary": "An animated contact map samples the first sixteen residues of ubiquitin. The highlighted hairpin moves through successive models in the NMR ensemble.",
+      "tags": [
+        "ContactMap",
+        "NMR",
+        "trajectory",
+        "alignment"
+      ],
+      "pdb": "2K39",
+      "poster": 6.5
+    },
+    {
+      "id": "contour",
+      "category": "films",
+      "file": "contour.py",
+      "scene": "Contour",
+      "title": "An island of density",
+      "summary": "Follow the contour enclosing the aromatic ring of Phe45 in ubiquitin. Increasing the threshold retains only the denser parts of the map.",
+      "tags": [
+        "electron density",
+        "CCP4",
+        "isovalue",
+        "PDBe"
       ],
       "pdb": "1UBQ",
+      "poster": 6.2
+    },
+    {
+      "id": "blueprint",
+      "category": "films",
+      "file": "blueprint.py",
+      "scene": "Blueprint",
+      "title": "A lid in wire and ribbon",
+      "summary": "Trace the kinase in wire, let the ribbon take over and pick out the lid as an atomic model. The threaded entrance is a drawing effect.",
+      "tags": [
+        "wire",
+        "Thread",
+        "kinase",
+        "ShowAtoms"
+      ],
+      "pdb": "4AKE",
+      "poster": 7.5
+    },
+    {
+      "id": "hinged-mirror",
+      "category": "films",
+      "file": "hinged_mirror.py",
+      "scene": "HingedMirror",
+      "title": "Two sensors side by side",
+      "summary": "Turn calmodulin and troponin C together. The same drawing convention reveals how the positions of the metal sites differ in the two structures.",
+      "tags": [
+        "calcium",
+        "cadmium",
+        "side chains",
+        "comparison"
+      ],
+      "pdb": "1CLL · 1NCX",
+      "poster": 8.2
+    },
+    {
+      "id": "twin-helices",
+      "category": "films",
+      "file": "twin_helices.py",
+      "scene": "TwinHelices",
+      "title": "Two helix handednesses",
+      "summary": "Compare the right-handed B-DNA dodecamer with a shorter left-handed Z-DNA duplex. The same rotation is applied to both.",
+      "tags": [
+        "B-DNA",
+        "Z-DNA",
+        "comparison",
+        "nucleic acids"
+      ],
+      "pdb": "1BNA · 2DCG",
+      "poster": 7.7
+    },
+    {
+      "id": "arrival",
+      "category": "films",
+      "file": "arrival.py",
+      "scene": "Arrival",
+      "title": "Two folds enter the frame",
+      "summary": "Thread two small proteins into position in succession. A shared rotation shows the beta sheets and helices in each fold. The entrance is illustrative.",
+      "tags": [
+        "threading",
+        "comparison",
+        "stagger",
+        "assembly"
+      ],
+      "pdb": "1PGA · 1UBQ",
+      "poster": 9.3
+    },
+    {
+      "id": "three-skins",
+      "category": "basics",
+      "file": "three_skins.py",
+      "scene": "ThreeSkins",
+      "title": "One fold, three scales",
+      "summary": "Exchange a ribbon for the atomic model and then the solvent envelope of protein G. The camera keeps the fold in register as each layer changes.",
+      "tags": [
+        "ribbon",
+        "ball and stick",
+        "Representation",
+        "surface"
+      ],
+      "pdb": "1PGA",
+      "poster": 4
+    },
+    {
+      "id": "bridge",
+      "category": "basics",
+      "file": "bridge.py",
+      "scene": "Bridge",
+      "title": "Crossing calmodulin",
+      "summary": "Start in the N-terminal lobe, follow the central helix, then pull back until all four calcium sites share the frame.",
+      "tags": [
+        "orbit",
+        "focus",
+        "camera",
+        "zoom"
+      ],
+      "pdb": "1CLL",
+      "poster": 4.5
+    },
+    {
+      "id": "twins",
+      "category": "basics",
+      "file": "twins.py",
+      "scene": "Twins",
+      "title": "A fold and its shadow",
+      "summary": "A second copy slides away from the first. Counter-rotation lets you compare the helical face with the sheet on the back.",
+      "tags": [
+        "copies",
+        "shift",
+        "Rotate",
+        "FadeIn",
+        "transforms"
+      ],
+      "pdb": "1PGA",
+      "poster": 5.4
+    },
+    {
+      "id": "cascade",
+      "category": "basics",
+      "file": "cascade.py",
+      "scene": "Cascade",
+      "title": "Three overlapping cues",
+      "summary": "The NMP region changes color, the lid flashes amber and the core dims. Each cue starts at a different point in one camera move.",
+      "tags": [
+        "during",
+        "independent timing",
+        "fluent animation",
+        "easing"
+      ],
+      "pdb": "4AKE",
+      "poster": 4.7
+    },
+    {
+      "id": "crown",
+      "category": "basics",
+      "file": "crown.py",
+      "scene": "Crown",
+      "title": "Seven above fourteen",
+      "summary": "Separate the seven GroES chains from the two GroEL rings by color. The fourteen chains below fade to leave the cap in view.",
+      "tags": [
+        "assembly",
+        "21 chains",
+        "GroEL",
+        "GroES",
+        "opacity"
+      ],
+      "pdb": "1AON",
+      "poster": 3.1
+    },
+    {
+      "id": "spectra",
+      "category": "style",
+      "file": "spectra.py",
+      "scene": "Spectra",
+      "title": "Reading the chain",
+      "summary": "A sequence rainbow sweeps through troponin C. The second pass maps hydropathy, then switches to secondary structure.",
+      "tags": [
+        "color schemes",
+        "rainbow",
+        "hydropathy",
+        "secondary structure"
+      ],
+      "pdb": "1NCX",
+      "poster": 2.4
+    },
+    {
+      "id": "alternating",
+      "category": "style",
+      "file": "alternating.py",
+      "scene": "Alternating",
+      "title": "Stripes across a sheet",
+      "summary": "Alternate two colors along the last sixteen residues of protein G. See how successive side chains point to opposite faces.",
+      "tags": [
+        "residue coloring",
+        "side chains",
+        "selection"
+      ],
+      "pdb": "1PGA",
+      "poster": 5.4
+    },
+    {
+      "id": "negative-space",
+      "category": "style",
+      "file": "negative_space.py",
+      "scene": "NegativeSpace",
+      "title": "Four suspended hemes",
+      "summary": "The globin ribbons fade in pairs. Four iron-bearing heme groups remain in their original positions before the protein returns.",
+      "tags": [
+        "heme",
+        "transparency",
+        "SetOpacity"
+      ],
+      "pdb": "4HHB",
+      "poster": 3.9
+    },
+    {
+      "id": "relief",
+      "category": "style",
+      "file": "relief.py",
+      "scene": "Relief",
+      "title": "Two surface definitions",
+      "summary": "Compare the van der Waals envelope of calmodulin with a solvent-excluded surface. A quarter turn exposes the grooves between the lobes.",
+      "tags": [
+        "van der Waals",
+        "SES",
+        "Representation"
+      ],
+      "pdb": "1CLL",
       "poster": 5.8
     },
     {
-      "id": "distances",
-      "category": "annotate",
-      "file": "distances.py",
-      "scene": "DistanceRuler",
-      "title": "Distance rulers",
-      "summary": "A ruler that follows an NMR ensemble, with a trace of the same distance across the models.",
-      "tags": [
-        "Distance",
-        "plot",
-        "PlayTrajectory"
+      "id": "four-suns",
+      "category": "style",
+      "file": "four_suns.py",
+      "scene": [
+        "StudioLight",
+        "SoftLight",
+        "DramaticLight",
+        "FlatLight"
       ],
-      "pdb": "2K39",
-      "poster": 5
-    },
-    {
-      "id": "ions",
-      "category": "chemistry",
-      "file": "ions.py",
-      "scene": "CalciumSites",
-      "title": "Ions and ligands",
-      "summary": "Calcium ions drawn on the cartoon, and the side chains within 3 Å of them.",
+      "title": "Four lights on a helix",
+      "summary": "Watch the same helical bundle under studio, soft, dramatic and flat lighting. Identical camera paths isolate the shadow changes.",
       "tags": [
-        "select(ions=True)",
-        "within",
-        "ShowSideChains"
-      ],
-      "pdb": "1CLL",
-      "poster": 6.5
-    },
-    {
-      "id": "binding-pocket",
-      "category": "chemistry",
-      "file": "binding_pocket.py",
-      "scene": "BindingPocket",
-      "title": "Binding pocket",
-      "summary": "Fade the fold, grow the side chains within 4 Å of a bound ribose, and label key residues.",
-      "tags": [
-        "within",
-        "SetOpacity",
-        "ShowSideChains",
-        "label_residues",
-        "clearest_view"
-      ],
-      "pdb": "2DRI",
-      "poster": 6.5
-    },
-    {
-      "id": "side-chains",
-      "category": "chemistry",
-      "file": "side_chains.py",
-      "scene": "SideChains",
-      "title": "Side chains",
-      "summary": "Grow every side chain from its Cα, N to C terminus, then remove them in reverse.",
-      "tags": [
-        "ShowSideChains",
-        "HideSideChains"
-      ],
-      "pdb": "1UBQ",
-      "poster": 5
-    },
-    {
-      "id": "hydrogen-bonds",
-      "category": "chemistry",
-      "file": "hydrogen_bonds.py",
-      "scene": "HelixHydrogenBonds",
-      "title": "Hydrogen bonds",
-      "summary": "The i → i+4 backbone hydrogen bonds of an α helix, detected from the coordinates.",
-      "tags": [
-        "HydrogenBonds",
-        "highlight"
-      ],
-      "pdb": "1UBQ",
-      "poster": 4.5
-    },
-    {
-      "id": "electrostatics",
-      "category": "chemistry",
-      "file": "electrostatics.py",
-      "scene": "ChargePairs",
-      "title": "Charge interactions",
-      "summary": "Screened Coulomb estimates between charged side chains: attractive pairs in blue, repulsive in red.",
-      "tags": [
-        "Electrostatics",
-        "highlight",
-        "formal charges"
-      ],
-      "pdb": "1UBQ",
-      "poster": 5.5
-    },
-    {
-      "id": "cutaway",
-      "category": "reveal",
-      "file": "cutaway.py",
-      "scene": "Cutaway",
-      "title": "Cutaways",
-      "summary": "Cut a window through the surface onto a buried ribose; the window follows the camera.",
-      "tags": [
-        "Reveal",
-        "Conceal",
-        "Focus"
-      ],
-      "pdb": "2DRI",
-      "poster": 4.5
-    },
-    {
-      "id": "depth-tunnel",
-      "category": "reveal",
-      "file": "depth_tunnel.py",
-      "scene": "DepthTunnel",
-      "title": "Depth tunnels",
-      "summary": "A tunnel with a ring every 5 Å shows how far a ligand lies below the surface.",
-      "tags": [
-        "Reveal",
-        "shape=\"tunnel\"",
-        "cutaway_geometry"
-      ],
-      "pdb": "2DRI",
-      "poster": 5
-    },
-    {
-      "id": "threading",
-      "category": "reveal",
-      "file": "threading.py",
-      "scene": "Threading",
-      "title": "Threading",
-      "summary": "Thread the actual cartoon geometry into view with eased motion, then reverse it.",
-      "tags": [
-        "Thread",
-        "Unthread"
-      ],
-      "pdb": "2DRI",
-      "poster": 6
-    },
-    {
-      "id": "thread-wire",
-      "category": "reveal",
-      "file": "thread_wire.py",
-      "scene": "ThreadWire",
-      "title": "Wire threading",
-      "summary": "Glowing wires trace the four chains of hemoglobin, then the cartoon fades in.",
-      "tags": [
-        "Thread",
-        "mode=\"wire\"",
-        "stagger"
+        "StudioLook",
+        "lighting",
+        "comparison"
       ],
       "pdb": "4HHB",
-      "poster": 4
+      "poster": 3.8
     },
     {
-      "id": "b-factors",
-      "category": "data",
-      "file": "b_factors.py",
-      "scene": "BFactors",
-      "title": "B factors",
-      "summary": "Color the cartoon by Cα B factor and widen it where the crystal structure is most mobile.",
-      "tags": [
-        "ResidueValues",
-        "ColorByProperty",
-        "ColorLegend",
-        "thickness"
+      "id": "finish",
+      "category": "style",
+      "file": "finish.py",
+      "scene": [
+        "RoughFinish",
+        "MediumFinish",
+        "GlossyFinish",
+        "FilmFinish"
       ],
-      "pdb": "1UBQ",
-      "poster": 4
+      "title": "From matte to gloss",
+      "summary": "Compare three surface finishes and a warm film treatment on the same blue and gold domain.",
+      "tags": [
+        "material",
+        "lighting",
+        "film effects",
+        "glossy"
+      ],
+      "pdb": "1PGA",
+      "poster": 3.8
     },
     {
-      "id": "alphafold",
-      "category": "data",
-      "file": "alphafold.py",
-      "scene": "AlphaFoldConfidence",
-      "title": "AlphaFold confidence",
-      "summary": "Color a predicted model by pLDDT beside its predicted aligned error heatmap.",
+      "id": "beacon",
+      "category": "annotate",
+      "file": "beacon.py",
+      "scene": "Beacon",
+      "title": "One site at a time",
+      "summary": "A translucent marker passes between the four calcium positions of calmodulin. Each marker stays registered as the camera moves.",
       "tags": [
-        "plddt",
-        "Heatmap.pae",
-        "ColorLegend"
+        "highlights",
+        "region",
+        "sphere",
+        "ions"
       ],
-      "pdb": "AF-P0DP23-F1",
+      "pdb": "1CLL",
+      "poster": 3.2
+    },
+    {
+      "id": "name-the-lid",
+      "category": "annotate",
+      "file": "name_the_lid.py",
+      "scene": "NameTheLid",
+      "title": "A lid over Ap5A",
+      "summary": "An anchored callout tracks the warm-colored lid of adenylate kinase. The second line points to the ligand inside.",
+      "tags": [
+        "callout",
+        "labels",
+        "arrow",
+        "kinase"
+      ],
+      "pdb": "1AKE",
       "poster": 3
     },
     {
-      "id": "conservation",
-      "category": "data",
-      "file": "conservation.py",
-      "scene": "Conservation",
-      "title": "Hydropathy and conservation",
-      "summary": "Paint the surface by hydropathy, then by conservation across a Pfam family alignment.",
+      "id": "handwritten",
+      "category": "annotate",
+      "file": "handwritten.py",
+      "scene": "Handwritten",
+      "title": "The fold in letters",
+      "summary": "Write a title beside protein G. A second line identifies the helix, then unravels as the model turns.",
       "tags": [
-        "hydropathy",
+        "Text",
+        "Write",
+        "Unwrite",
+        "typography"
+      ],
+      "pdb": "1PGA",
+      "poster": 3.6
+    },
+    {
+      "id": "span",
+      "category": "annotate",
+      "file": "span.py",
+      "scene": "Span",
+      "title": "Across the two lobes",
+      "summary": "A ruler follows Cα atoms 20 and 130 through 25 calmodulin NMR models. The order illustrates variation within the ensemble.",
+      "tags": [
+        "Distance",
+        "ruler",
+        "NMR",
+        "trajectory"
+      ],
+      "pdb": "1CFC",
+      "poster": 4.3
+    },
+    {
+      "id": "cap-nucleotide",
+      "category": "chemistry",
+      "file": "cap_nucleotide.py",
+      "scene": "CapNucleotide",
+      "title": "An ADP in the chamber wall",
+      "summary": "Isolate chain A of GroEL. Trace the side chains within 4 Å of the deposited nucleotide in a single subunit.",
+      "tags": [
+        "ADP",
+        "ligand",
+        "GroEL",
+        "selection",
+        "ShowSideChains",
+        "focus"
+      ],
+      "pdb": "1AON",
+      "poster": 5.7
+    },
+    {
+      "id": "sulfate",
+      "category": "chemistry",
+      "file": "sulfate.py",
+      "scene": "Sulfate",
+      "title": "The sulfate neighbor",
+      "summary": "Look beyond the two cadmium sites of troponin C. The side chains surrounding sulfate appear in isolation.",
+      "tags": [
+        "sulfate",
+        "troponin C",
+        "selection",
+        "ShowSideChains",
+        "focus"
+      ],
+      "pdb": "1NCX",
+      "poster": 5.7
+    },
+    {
+      "id": "three-loops",
+      "category": "chemistry",
+      "file": "three_loops.py",
+      "scene": "ThreeLoops",
+      "title": "Around tryptophan 43",
+      "summary": "Reveal the aromatic side chains of Trp43, Tyr45 and Phe52 on the C-terminal hairpin of protein G. Labels track each residue through the turn.",
+      "tags": [
+        "residue labels",
+        "aromatic",
+        "side chains"
+      ],
+      "pdb": "1PGA",
+      "poster": 5.3
+    },
+    {
+      "id": "stitches",
+      "category": "chemistry",
+      "file": "stitches.py",
+      "scene": "Stitches",
+      "title": "Backbone stitches",
+      "summary": "Trace hydrogen bonds donated by residues 23–36 in protein G. The model estimates backbone hydrogen positions and draws the contacts in gold.",
+      "tags": [
+        "hydrogen bonds",
+        "helix",
+        "dashes",
+        "3D"
+      ],
+      "pdb": "1PGA",
+      "poster": 4.2
+    },
+    {
+      "id": "polarity",
+      "category": "chemistry",
+      "file": "polarity.py",
+      "scene": "Polarity",
+      "title": "Attraction and repulsion",
+      "summary": "Track formal charge contacts across calmodulin. Blue and red lines encode the sign of a screened Coulomb estimate.",
+      "tags": [
+        "Electrostatics",
+        "charge contacts",
+        "attraction"
+      ],
+      "pdb": "1CLL",
+      "poster": 5.3
+    },
+    {
+      "id": "through-the-shell",
+      "category": "reveal",
+      "file": "through_the_shell.py",
+      "scene": "ThroughTheShell",
+      "title": "A window onto iron",
+      "summary": "A circular cut through the alpha subunit reveals its porphyrin ring. Closing the window restores the molecular surface.",
+      "tags": [
+        "cutaway",
+        "Conceal",
+        "heme",
+        "Reveal"
+      ],
+      "pdb": "4HHB",
+      "poster": 4.6
+    },
+    {
+      "id": "ribose-depth",
+      "category": "reveal",
+      "file": "ribose_depth.py",
+      "scene": "RiboseDepth",
+      "title": "Five angstrom intervals",
+      "summary": "Fly down a ringed viewing tunnel to ribose and arc back out. The rings mark five-angstrom intervals from the surface.",
+      "tags": [
+        "depth tunnel",
+        "rings",
+        "cutaway",
+        "ligand"
+      ],
+      "pdb": "2DRI",
+      "poster": 4.3
+    },
+    {
+      "id": "ribbon-entry",
+      "category": "reveal",
+      "file": "ribbon_entry.py",
+      "scene": "RibbonEntry",
+      "title": "Unspooling a kinase",
+      "summary": "Follow the N-to-C rainbow as an extended ribbon threads into the open kinase model. The entrance illustrates geometry rather than folding.",
+      "tags": [
+        "Thread",
+        "wire",
+        "geometry",
+        "easing"
+      ],
+      "pdb": "4AKE",
+      "poster": 5.1
+    },
+    {
+      "id": "luminous-loop",
+      "category": "reveal",
+      "file": "luminous_loop.py",
+      "scene": "LuminousLoop",
+      "title": "Drawing an EF-hand",
+      "summary": "A glowing wire follows the backbone of troponin C before the ribbon settles around its two cadmium sites.",
+      "tags": [
+        "Thread",
+        "wire",
+        "geometry",
+        "easing"
+      ],
+      "pdb": "1NCX",
+      "poster": 5.1
+    },
+    {
+      "id": "displacement",
+      "category": "data",
+      "file": "displacement.py",
+      "scene": "Displacement",
+      "title": "A ribbon of B factors",
+      "summary": "Color and thicken the backbone of protein G by its deposited Cα B factors. Warmer, wider sections carry larger values.",
+      "tags": [
+        "ColorByProperty",
+        "B factors",
+        "scale",
+        "legend"
+      ],
+      "pdb": "1PGA",
+      "poster": 5.3
+    },
+    {
+      "id": "confidence-map",
+      "category": "data",
+      "file": "confidence_map.py",
+      "scene": "ConfidenceMap",
+      "title": "Two views of confidence",
+      "summary": "Pair calmodulin pLDDT colors with predicted aligned error for the N-terminal lobe. Look for differences within and between the lobes. AlphaFold DB v6, CC BY 4.0.",
+      "tags": [
+        "AlphaFold",
+        "pLDDT",
+        "PAE",
+        "Heatmap"
+      ],
+      "pdb": "AF-P0DP23-F1",
+      "poster": 5
+    },
+    {
+      "id": "family",
+      "category": "data",
+      "file": "family.py",
+      "scene": "Family",
+      "title": "A family resemblance",
+      "summary": "Color the ubiquitin backbone using the Pfam seed alignment. Carry those conservation values onto the molecular surface.",
+      "tags": [
         "conservation",
-        "ColorByProperty"
+        "ColorLegend",
+        "alignment",
+        "Pfam"
       ],
       "pdb": "1UBQ · PF00240",
-      "poster": 7.5
+      "poster": 5.8
     },
     {
-      "id": "plots",
+      "id": "loop-monitor",
       "category": "data",
-      "file": "plots.py",
-      "scene": "SynchronizedPlots",
-      "title": "Synchronized plots",
-      "summary": "A live contact map, distance trace, and sequence track that follow an NMR ensemble.",
+      "file": "loop_monitor.py",
+      "scene": "LoopMonitor",
+      "title": "Measuring a mobile tail",
+      "summary": "Follow the Cα distance from Leu69 to Gly76 across 46 aligned ubiquitin NMR models. The plotted marker advances with the selected model.",
       "tags": [
-        "ContactMap",
         "TimeSeriesPlot",
-        "SequenceTrack",
-        "rmsf"
+        "sequence",
+        "Distance",
+        "trajectory"
       ],
       "pdb": "2K39",
       "poster": 5
     },
     {
-      "id": "density",
+      "id": "density-scan",
       "category": "data",
-      "file": "density.py",
-      "scene": "DensityMaps",
-      "title": "Density maps",
-      "summary": "An electron-density contour at two σ levels and a density slice moving through a helix.",
+      "file": "density_scan.py",
+      "scene": "DensityScan",
+      "title": "Through the density of a turn",
+      "summary": "Sweep a plane across the 2mFo–DFc map around ubiquitin residues 7–11. A translucent contour surrounds the atomic model at 1.4 σ.",
       "tags": [
         "DensityMap",
+        "CCP4",
         "isosurface",
         "slice",
-        "set_level"
+        "PDBe"
       ],
       "pdb": "1UBQ",
-      "poster": 7
+      "poster": 4.7
     },
     {
-      "id": "nmr",
+      "id": "rmsf",
       "category": "motion",
-      "file": "nmr_ensemble.py",
-      "scene": "NMREnsemble",
-      "title": "NMR ensembles",
-      "summary": "Play through deposited NMR models as a cartoon, then with every atom.",
+      "file": "rmsf.py",
+      "scene": "Rmsf",
+      "title": "Variation along the chain",
+      "summary": "Map the RMS fluctuation of the aligned ubiquitin ensemble onto the ribbon. Side chains at the tail make local differences easier to see.",
       "tags": [
-        "PlayTrajectory",
-        "trajectory.aligned"
+        "RMSF",
+        "NMR",
+        "trajectory",
+        "side chains"
       ],
       "pdb": "2K39",
-      "poster": 8
+      "poster": 4.6
     },
     {
-      "id": "structure-morph",
+      "id": "unclasp",
       "category": "motion",
-      "file": "structure_morph.py",
-      "scene": "AdenylateKinase",
-      "title": "Domain closure",
-      "summary": "Adenylate kinase closes around its inhibitor in a morph between two crystal structures.",
+      "file": "unclasp.py",
+      "scene": "Unclasp",
+      "title": "Opening the kinase",
+      "summary": "Reverse the usual view of lid closure. Superpose the CORE and interpolate from the closed crystal structure to the open one.",
       "tags": [
         "StructureMorph",
-        "domain_motion",
-        "look_along"
+        "adenylate kinase",
+        "domain motion"
       ],
-      "pdb": "4AKE → 1AKE",
-      "poster": 6.5
+      "pdb": "1AKE → 4AKE",
+      "poster": 4.2
     },
     {
-      "id": "hemoglobin-morph",
+      "id": "paired-folds",
       "category": "motion",
-      "file": "hemoglobin_morph.py",
-      "scene": "HemoglobinMorph",
-      "title": "Quaternary change",
-      "summary": "Hemoglobin goes from T to R as one αβ dimer turns against the other.",
+      "file": "paired_folds.py",
+      "scene": "PairedFolds",
+      "title": "Matching two calcium sensors",
+      "summary": "A contact-based alignment links 114 Cα positions in calmodulin and troponin C. This illustrative morph connects two different proteins.",
       "tags": [
-        "StructureMorph",
-        "assembly",
-        "domain_motion"
-      ],
-      "pdb": "2DN2 → 2DN1",
-      "poster": 6.5
-    },
-    {
-      "id": "backbone-morph",
-      "category": "motion",
-      "file": "backbone_morph.py",
-      "scene": "ContactMorph",
-      "title": "Contact-guided morph",
-      "summary": "Morph calmodulin into troponin C through 114 residues matched by their contact maps.",
-      "tags": [
+        "ContactMatch",
         "BackboneMorph",
-        "ContactMatch"
+        "interpolation"
       ],
       "pdb": "1CLL → 1NCX",
+      "poster": 3.8
+    },
+    {
+      "id": "bend",
+      "category": "motion",
+      "file": "bend.py",
+      "scene": "Bend",
+      "title": "Bending a central helix",
+      "summary": "A procedural displacement bends calmodulin and returns it to its deposited coordinates. This demonstration of a deformation is illustrative.",
+      "tags": [
+        "Deform",
+        "Morph",
+        "procedural motion"
+      ],
+      "pdb": "1CLL",
+      "poster": 3.5
+    },
+    {
+      "id": "switchback",
+      "category": "motion",
+      "file": "switchback.py",
+      "scene": "Switchback",
+      "title": "The last eight residues",
+      "summary": "Follow ubiquitin’s C-terminus through the last 36 deposited NMR models. Tracking keeps the flexible tail near the center of the screen.",
+      "tags": [
+        "trajectory",
+        "tracking",
+        "focus",
+        "alignment"
+      ],
+      "pdb": "2K39",
+      "poster": 4.3
+    },
+    {
+      "id": "phi-psi",
+      "category": "torsions",
+      "file": "phi_psi.py",
+      "scene": "PhiPsi",
+      "title": "A turn on the map",
+      "summary": "Change ψ first, then φ at the center of an idealized alanine chain. Track the point on a Ramachandran plot.",
+      "tags": [
+        "SetTorsions",
+        "phi",
+        "psi",
+        "marker",
+        "Ramachandran"
+      ],
+      "pdb": "Built peptide",
       "poster": 5
     },
     {
-      "id": "deform",
-      "category": "motion",
-      "file": "deform.py",
-      "scene": "Deformation",
-      "title": "Deformations",
-      "summary": "Twist the coordinates with any Python function, then morph back to the saved structure.",
-      "tags": [
-        "Deform",
-        "Morph"
-      ],
-      "pdb": "1UBQ",
-      "poster": 3.5
-    },
-    {
-      "id": "torsion-markers",
+      "id": "helix-release",
       "category": "torsions",
-      "file": "torsion_marker.py",
-      "scene": "TorsionMarkers",
-      "title": "Torsion angles",
-      "summary": "Turn φ and then ψ of one residue, with arcs on the bonds and its point on a Ramachandran plot.",
+      "file": "helix_release.py",
+      "scene": "HelixRelease",
+      "title": "Unwinding a helix",
+      "summary": "Release an idealized 13-residue alanine helix into extended strand geometry. The torsion changes are prescribed for illustration.",
       "tags": [
         "SetTorsions",
-        "torsion_marker",
-        "RamachandranPlot",
-        "Protein.build"
+        "secondary structure",
+        "backbone"
       ],
       "pdb": "Built peptide",
-      "poster": 6.5
+      "poster": 3.8
     },
     {
-      "id": "helix-winding",
+      "id": "chi-one",
       "category": "torsions",
-      "file": "helix_winding.py",
-      "scene": "HelixWinding",
-      "title": "Strand to helix",
-      "summary": "Wind a peptide from a β strand into an α helix while the cartoon follows DSSP.",
+      "file": "chi_one.py",
+      "scene": "ChiOne",
+      "title": "A single side-chain pivot",
+      "summary": "Turn the first side-chain torsion of Trp43 in protein G. The full rotation illustrates an axis and can intersect neighboring atoms.",
       "tags": [
-        "SetTorsions",
-        "stagger",
-        "RamachandranPlot",
-        "DSSP"
-      ],
-      "pdb": "Built peptide",
-      "poster": 7.5
-    },
-    {
-      "id": "rotamers",
-      "category": "torsions",
-      "file": "rotamers.py",
-      "scene": "Rotamers",
-      "title": "Side-chain rotamers",
-      "summary": "Spin χ1 and χ2 of three hydrophobic side chains through full turns.",
-      "tags": [
-        "RotateTorsions",
         "chi1",
-        "torsion_marker"
+        "Trp43",
+        "RotateTorsions",
+        "side chain"
       ],
-      "pdb": "1UBQ",
-      "poster": 4
+      "pdb": "1PGA",
+      "poster": 4.6
     },
     {
-      "id": "dna-bases",
+      "id": "base-stack",
       "category": "nucleic",
-      "file": "dna_bases.py",
-      "scene": "DNABases",
-      "title": "DNA base styles",
-      "summary": "Blend a double helix between base slabs, filled rings, sticks, and ladder rods.",
+      "file": "base_stack.py",
+      "scene": "BaseStack",
+      "title": "From ladder to rings",
+      "summary": "Rebuild the central A–T stretch of a DNA duplex in place, progressing from ladder rods to slabs, filled rings and sticks.",
       "tags": [
-        "NucleicAcid",
-        "BaseStyle"
+        "BaseStyle",
+        "nucleic acids",
+        "base pairs"
       ],
       "pdb": "1BNA",
-      "poster": 3.5
+      "poster": 5.7
     },
     {
-      "id": "trna",
+      "id": "manganese",
       "category": "nucleic",
-      "file": "trna.py",
-      "scene": "TransferRNA",
-      "title": "Transfer RNA",
-      "summary": "Highlight the anticodon loop of tRNA-Phe, change the base style, and show its surface.",
+      "file": "manganese.py",
+      "scene": "Manganese",
+      "title": "A metal near the RNA elbow",
+      "summary": "Zoom to manganese 530 in yeast tRNA. Phosphate groups within 5 Å of this deposited ion appear over the ladder model.",
       "tags": [
-        "NucleicAcid",
-        "callout",
-        "Colorize",
-        "surface"
+        "RNA",
+        "ions",
+        "phosphates",
+        "ShowAtoms"
       ],
       "pdb": "1EHZ",
-      "poster": 4
+      "poster": 5.2
     }
   ]
 }

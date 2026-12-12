@@ -399,7 +399,7 @@ export function SymbolPage({ symbol: s }: { symbol: Symbol }) {
                 Example and output
               </h2>
               <p className="reference-intro">
-                {s.example.startsWith("gallery-") ? (
+                {s.example.startsWith("command-") ? (
                   "Run this command from a repository checkout."
                 ) : (
                   <>

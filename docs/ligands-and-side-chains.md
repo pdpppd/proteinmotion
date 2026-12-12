@@ -118,9 +118,9 @@ Bonds are inferred from covalent radii. Metal ions within bonding distance of an
 
 ## More examples
 
-The [video gallery](https://pdpppd.github.io/proteinmotion/gallery/) includes four longer films with their scripts:
+These [gallery films](https://pdpppd.github.io/proteinmotion/gallery/) include the complete Python scenes.
 
-- [Calcium sites and a nucleotide pocket](https://pdpppd.github.io/proteinmotion/gallery/#film-binding-sites): calmodulin Ca²⁺ sites, then the ADP and Mg²⁺ pocket of a GroEL subunit (PDB 1AON, chain A). Residues far from the nucleotide are faded with `SetOpacity`.
-- [Troponin C metal sites](https://pdpppd.github.io/proteinmotion/gallery/#film-troponin-sites): two Cd²⁺ EF-hand sites, a sulfate held by Arg47, and a change to ball-and-stick and back.
-- [Side chains in an NMR ensemble](https://pdpppd.github.io/proteinmotion/gallery/#film-side-chain-ensemble): side chains follow the interpolated 2K39 ubiquitin conformers.
-- [Ions and ligands on nucleic acids](https://pdpppd.github.io/proteinmotion/gallery/#film-nucleic-ions): Mg²⁺ and Mn²⁺ on transfer RNA, then spermine across a Z-DNA duplex.
+- [Calcium in pairs](https://pdpppd.github.io/proteinmotion/gallery/#four-sites) measures the distance between ions in each lobe of calmodulin.
+- [The third EF-hand](https://pdpppd.github.io/proteinmotion/gallery/#ef-three) follows a cadmium ion in troponin C.
+- [Three residues, one patch](https://pdpppd.github.io/proteinmotion/gallery/#trio) tracks three side chains through the ubiquitin NMR ensemble.
+- [A polyamine across DNA](https://pdpppd.github.io/proteinmotion/gallery/#steps) shows the nucleotides near spermine in Z-DNA.

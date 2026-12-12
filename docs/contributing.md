@@ -52,7 +52,7 @@ python scripts/render_docs_examples.py
 
 This requires a working GPU. The command renders 720p/60 fps clips, checks every encoded frame, saves posters, and updates the matching Markdown snippets. Run it before building the website. The build checks source, input, and media hashes to catch outdated previews.
 
-Use `output=<example-id>` after the language in a Markdown code fence to pair a snippet with its clip. Existing gallery videos use `output=gallery-<demo-id>` beside their render commands.
+Use `output=<example-id>` after the language in a Markdown code fence to pair a snippet with its clip. Use `output=command-<example-id>` for a guide that shows the render command for a complete scene. Guide media and gallery media have separate manifests.
 
 ### Gallery examples
 
@@ -68,7 +68,7 @@ Run the script without `--only` to render every example. Base clips are 1280 × 
 
 The Pages workflow builds on pull requests and pushes. Only `main` pushes or a manual workflow run from `main` deploy. GitHub Pages must use **GitHub Actions** as its source. The workflow uploads the static export and deploys it with the official Pages actions. GitHub Pages serves the exported static files.
 
-Compressed web previews are committed in `website/public/media/`. They are 720p versions of the original 1080p/60 fps films (the continuous tour retains 60 fps; other previews use 30 fps). Their source filenames and sizes are recorded in `provenance.json`; the scientific data provenance lives in the documentation. Original rendered videos, caches, local environments, and build outputs are ignored.
+The gallery and guide videos live in `website/public/media/gallery/` and `website/public/media/docs/`. Each directory has its own `manifest.json` with frame counts, dimensions, source dependencies and checksums. The gallery catalog is the only list of films on the gallery page. Remove retired assets along with their catalog and manifest entries.
 
 ## Changes and issues
 

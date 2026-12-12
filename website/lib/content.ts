@@ -19,7 +19,7 @@ export const readGuide = (file: string) =>
     )
     .replace(
       "{{NMR_SOURCE}}",
-      "```python output=gallery-regions\n" +
+      "```python output=command-regions\n" +
         fs.readFileSync(
           path.join(process.cwd(), "..", "examples/nmr_regions.py"),
           "utf8",
@@ -28,7 +28,7 @@ export const readGuide = (file: string) =>
     )
     .replace(
       "{{LABEL_SOURCE}}",
-      "```python output=gallery-labels\n" +
+      "```python output=command-labels\n" +
         fs.readFileSync(
           path.join(process.cwd(), "..", "examples/labels_and_callouts.py"),
           "utf8",
@@ -37,7 +37,7 @@ export const readGuide = (file: string) =>
     )
     .replace(
       "{{MOLECULAR_SOURCE}}",
-      "```python output=gallery-surfaces\n" +
+      "```python output=command-surfaces\n" +
         fs.readFileSync(
           path.join(process.cwd(), "..", "examples/molecular_tools.py"),
           "utf8",

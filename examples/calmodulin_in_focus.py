@@ -1,10 +1,14 @@
-"""Calmodulin in focus: a continuous EEVEE camera study of PDB 1CLL, chain A.
+"""Calmodulin in focus, a continuous camera study of PDB 1CLL, chain A.
 
 Coordinates stay fixed. Camera movement and lens focus are cinematic choices.
 Hydrogen-bond candidates use inferred backbone amide H; the displayed lines
 join donor N and acceptor O. The surface colors use deposited C-alpha B factors.
 
-Requires the current ProteinMotion checkout and Blender 4.5+.
+Render the web edition with the Rust renderer from a checkout:
+    proteinmotion render examples/calmodulin_in_focus.py CalmodulinInFocus \
+        --mode cinematic --width 1280 --height 720 --fps 30 --samples 16 -o focus.mp4
+
+The standalone EEVEE export requires Blender 4.5+.
     python examples/calmodulin_in_focus.py --output calmodulin-in-focus.mp4
     proteinmotion still examples/calmodulin_in_focus.py CalmodulinInFocus \
         --renderer eevee --time 24 -o still.png
@@ -90,9 +94,7 @@ class CalmodulinInFocus(ProteinScene):
         self.camera.set_focus(helix, fstop=5.6)
         self.protein = p
         self._caption = self.caption("Calmodulin", "1CLL · a study in depth and focus")
-        identity = Text(
-            "ProteinMotion / EEVEE", position=(0.94, 0.94), align="right", font_size=22, color=INK
-        )
+        identity = Text("ProteinMotion", position=(0.94, 0.94), align="right", font_size=22, color=INK)
 
         # 00–08: a wide reveal and an unhurried orbit.
         self.play(FadeIn(p), Write(self._caption[0]), FadeIn(self._caption[1]), FadeIn(identity), run_time=2)
@@ -214,7 +216,7 @@ class CalmodulinInFocus(ProteinScene):
             run_time=4,
         )
         self.play(
-            *self.replace_caption("Calmodulin in focus", "Made with ProteinMotion and Blender EEVEE"),
+            *self.replace_caption("Calmodulin in focus", "Made with ProteinMotion"),
             Colorize(helix, GOLD),
             Representation(p, "cartoon"),
             self.camera.animate.orbit(theta=0.42, phi=-0.04).zoom(1.08),

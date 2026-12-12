@@ -64,7 +64,7 @@ self.play(Thread(p, self.camera, mode="wire", stagger=0.16), run_time=7)
 
 The hemoglobin example explicitly uses wire mode, with rose α subunits, teal β subunits, and four hemes:
 
-```bash output=gallery-thread-hemoglobin
+```bash output=command-thread-hemoglobin
 proteinmotion render examples/thread_hemoglobin.py ThreadHemoglobin --fps 60 -o hemoglobin.mp4
 ```
 

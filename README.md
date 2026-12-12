@@ -10,9 +10,9 @@ ProteinMotion is a Python package for animating proteins, DNA, and RNA. Load a s
 
 [Documentation](https://pdpppd.github.io/proteinmotion/) · [Video examples](https://pdpppd.github.io/proteinmotion/gallery/) · [Reference manual](https://pdpppd.github.io/proteinmotion/reference/) · [PyPI](https://pypi.org/project/proteinmotion/) · [Releases](https://github.com/pdpppd/proteinmotion/releases)
 
-[![Iron in focus, PDB 4HHB](https://pdpppd.github.io/proteinmotion/media/gallery/heme-cinematic.jpg)](https://pdpppd.github.io/proteinmotion/gallery/)
+[![Beneath the kinase lid, PDB 1AKE](https://pdpppd.github.io/proteinmotion/media/gallery/lid-window-cinematic.jpg)](https://pdpppd.github.io/proteinmotion/gallery/)
 
-**[Explore the film gallery](https://pdpppd.github.io/proteinmotion/gallery/)**. Switch between Preview, Base and Cinematic on six matching timelines, including a 20-second [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#cyclase). Browse 39 focused examples and download the Python scenes. These modes require the [Rust source build](https://pdpppd.github.io/proteinmotion/docs/getting-started/#install-the-rust-renderer).
+**[Explore the film gallery](https://pdpppd.github.io/proteinmotion/gallery/)**. Switch between Preview, Base and Cinematic on six matching timelines, including a 20-second [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals). Browse 29 more films and 39 technique examples and download the Python scenes. These modes require the [Rust source build](https://pdpppd.github.io/proteinmotion/docs/getting-started/#install-the-rust-renderer).
 
 The [calmodulin and troponin C demo](https://pdpppd.github.io/proteinmotion/docs/showcase/) also covers NMR conformations, backbone morphing, distance measurements, and interaction highlights.
 
@@ -229,7 +229,7 @@ These scripts and their input structures are in the repository:
 | B factors, residue colors, and cartoon thickness | [numerical_properties.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/numerical_properties.py) |
 | NMR playback with distance, contact, and sequence plots | [synchronized_plots.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/synchronized_plots.py) |
 | Electron-density contours and slices | [density_maps.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/density_maps.py) |
-| Calmodulin in focus: 68-second EEVEE film | [calmodulin_in_focus.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/calmodulin_in_focus.py) |
+| Calmodulin in focus (Cinematic and EEVEE) | [calmodulin_in_focus.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/calmodulin_in_focus.py) |
 | EEVEE depth of field and residue focus | [eevee_focus.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/eevee_focus.py) |
 | Calmodulin and troponin C feature demo | [feature_showcase.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/feature_showcase.py) |
 | Residue colors, surfaces, distances, and interactions | [molecular_tools.py](https://github.com/pdpppd/proteinmotion/blob/main/examples/molecular_tools.py) |

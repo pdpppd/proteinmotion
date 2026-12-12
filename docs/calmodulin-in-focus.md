@@ -1,8 +1,8 @@
 # Calmodulin in focus
 
-A 68-second film rendered with Blender EEVEE at 1080p and 60 fps. The camera follows one calmodulin structure through helix close-ups, atomic detail, a molecular surface, and a closing orbit. Focus moves between two selected helices.
+The web edition uses the Rust Cinematic renderer at 720p and 30 fps for 68 seconds. The camera follows one calmodulin structure through helix close-ups, atomic detail, a molecular surface, and a closing orbit. Focus moves between two selected helices.
 
-[Watch the film](https://pdpppd.github.io/proteinmotion/gallery/#film-calmodulin-in-focus) · [Download the script](calmodulin_in_focus.py) · [Download the structure](data/1cll.cif)
+[Watch the film](https://pdpppd.github.io/proteinmotion/media/docs/calmodulin-in-focus.mp4) · [Download the script](calmodulin_in_focus.py) · [Download the structure](data/1cll.cif)
 
 ## Chapters
 
@@ -18,12 +18,16 @@ A 68-second film rendered with Blender EEVEE at 1080p and 60 fps. The camera fol
 
 ## Render the film
 
-Install [Blender 4.5 or later](https://www.blender.org/download/), then use the current repository checkout:
+For the web edition, [install the Rust renderer](getting-started.md#install-the-rust-renderer) and run this command in the checkout.
 
 ```bash
-git clone https://github.com/pdpppd/proteinmotion.git
-cd proteinmotion
-python -m pip install -e .
+proteinmotion render examples/calmodulin_in_focus.py CalmodulinInFocus \
+  --mode cinematic --width 1280 --height 720 --fps 30 --samples 16 -o focus.mp4
+```
+
+For the 1080p, 60 fps EEVEE version, install [Blender 4.5 or later](https://www.blender.org/download/) and run the standalone script.
+
+```bash
 python examples/calmodulin_in_focus.py --output calmodulin-in-focus.mp4
 ```
 

@@ -78,10 +78,28 @@ const index = JSON.parse(
 const gallery = JSON.parse(
   await readFile(path.join(root, "media/gallery/manifest.json"), "utf8"),
 );
-for (const id of Object.keys(gallery)) {
-  if (!index.some((entry) => entry.href === `/gallery/#${id}`))
-    failures.push(`Gallery scene missing from search: ${id}`);
+// An additional feed used to append retired films after the rendered catalog.
+// Check the actual export in both directions, including the header search.
+const galleryPage = documents.get(path.join(root, "gallery/index.html"));
+const cards = [
+  ...(galleryPage?.html ?? "").matchAll(/<li\b[^>]*\sid="([^"]+)"/g),
+].map((match) => match[1]);
+const results = index
+  .filter(({ href }) => href.startsWith("/gallery/#"))
+  .map(({ href }) => href.slice("/gallery/#".length));
+const ids = Object.keys(gallery);
+for (const [name, entries] of [
+  ["gallery", cards],
+  ["search", results],
+]) {
+  const found = new Set(entries);
+  if (entries.length !== ids.length || ids.some((id) => !found.has(id)))
+    failures.push(
+      `The exported ${name} must list each gallery scene exactly once.`,
+    );
 }
+for (const { source } of Object.values(gallery))
+  await stat(path.join(root, "downloads/gallery", path.basename(source)));
 if (files.length < 13)
   failures.push(
     `Expected home, gallery, ten guides and 404; found ${files.length} HTML files`,

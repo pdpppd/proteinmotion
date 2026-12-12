@@ -6,14 +6,14 @@ export default function HeroPlayer() {
   return (
     <div>
       <Video
-        file="gallery/cyclase-cinematic"
-        title="Adenylyl cyclase with a surface cutaway and metal ion callouts"
+        file="gallery/two-metals-cinematic"
+        title="From two metal ions to the adenylyl cyclase complex"
         autoplay
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-[13px] sm:mt-4 sm:text-xs text-muted">
         <span>Adenylyl cyclase · Cinematic · 20 s</span>
         <Link
-          href="/gallery/#cyclase"
+          href="/gallery/#two-metals"
           className="inline-flex items-center gap-1.5 max-sm:min-h-11 font-medium text-accent"
         >
           View scene and code <ArrowRightIcon />

@@ -19,12 +19,12 @@ self.camera.frame(deoxy, margin=1.1, aspect=self.width / self.height)
 self.play(StructureMorph(deoxy, oxy, align=dimer), run_time=6)
 ```
 
-```bash output=gallery-hemoglobin-morph
+```bash output=command-hemoglobin-morph
 proteinmotion render examples/structure_morph.py HemoglobinMorph \
   -o hemoglobin-morph.mp4 --fps 60
 ```
 
-```bash output=gallery-adenylate-kinase-morph
+```bash output=command-adenylate-kinase-morph
 proteinmotion render examples/structure_morph.py AdenylateKinaseMorph \
   -o adenylate-kinase-morph.mp4 --fps 60
 ```
@@ -189,11 +189,11 @@ For ball-and-stick, call `.ball_and_stick()` on both proteins before the morph. 
 
 Bonds use the lower opacity of their endpoints. Inter-residue bonds can stretch during the transition. The `BallAndStickDemo` and `BackboneDemo` examples use the same residue mapping, camera, and timing.
 
-```bash output=gallery-morph
+```bash output=command-morph
 proteinmotion render examples/backbone_morph.py BackboneDemo -o backbone-morph.mp4 --fps 60
 ```
 
-```bash output=gallery-morph-atoms
+```bash output=command-morph-atoms
 proteinmotion render examples/backbone_morph.py BallAndStickDemo -o ball-and-stick-morph.mp4 --fps 60
 ```
 
@@ -201,7 +201,7 @@ proteinmotion render examples/backbone_morph.py BallAndStickDemo -o ball-and-sti
 proteinmotion render examples/large_protein.py GroELSubunit -o groel-subunit.mp4 --fps 60
 ```
 
-```bash output=gallery-groel
+```bash output=command-groel
 proteinmotion render examples/large_protein.py GroELComplex -o groel-complex.mp4 --fps 60
 ```
 

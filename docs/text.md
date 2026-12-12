@@ -4,7 +4,7 @@ The rendered excerpts use [docs_examples.py](docs_examples.py). Its `ubiquitin()
 
 Add text, amino acid names, and labels for selected regions. A callout connects a label to a region with a line. These annotations work in preview windows, still images, and exported videos.
 
-Watch the [label and text animation examples](https://pdpppd.github.io/proteinmotion/gallery/#film-labels), or run the [complete script](labels_and_callouts.py).
+Watch the [label and text animation examples](https://pdpppd.github.io/proteinmotion/media/docs/labels.mp4), or run the [complete script](labels_and_callouts.py).
 
 ## Manim-style writing
 
@@ -137,11 +137,11 @@ Overlap avoidance checks labels within one group. Check the rendered frames for 
 
 The source checkout includes the required 2K39 data file.
 
-```bash output=gallery-labels
+```bash output=command-labels
 proteinmotion render examples/labels_and_callouts.py ProteinLabels -o labels.mp4 --fps 60
 ```
 
-```bash output=gallery-writing
+```bash output=command-writing-study
 proteinmotion render examples/labels_and_callouts.py WritingStudy -o writing.mp4 --fps 60
 ```
 

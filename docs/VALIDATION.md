@@ -22,17 +22,17 @@ Base reached 2.07× the throughput of the previous Studio default and 1.65× at 
 
 For a complete export, `python scripts/benchmark_export.py --codecs h264_nvenc --repeats 3` wrote the 600-frame Quickstart movie at 1920 × 1080, 60 fps. After warm-up the three runs took 2.329, 2.406 and 2.356 seconds. Median throughput was 254.7 fps. Each run includes renderer initialization, scene evaluation, readback and encoding. Scene construction and validation are excluded. All three films decoded with the expected timestamps.
 
-The [film gallery](https://pdpppd.github.io/proteinmotion/gallery/) contains 39 Base examples and six scenes rendered in three modes. All 57 movies decoded completely (27,645 frames). These are single export measurements for the 20-second adenylyl cyclase scene, including the encoder. Molecular morphs with CPU-side coordinate calculations can take substantially longer.
+The [film gallery](https://pdpppd.github.io/proteinmotion/gallery/) contains 68 Base scenes and six films rendered in three modes. The six featured films were rendered on the TITAN RTX and the remaining scenes on an Apple M3 Max. The 86 files contain 51,074 frames. The table shows single export times for the 20-second [Two metals in adenylyl cyclase](https://pdpppd.github.io/proteinmotion/gallery/#two-metals) scene on the TITAN RTX, including encoding. Molecular morphs with CPU-side coordinate calculations can take substantially longer.
 
 | Mode | Gallery resolution | Frames | Export time |
 | --- | --- | ---: | ---: |
-| Preview | 640 × 360 at 15 fps | 300 | 5.07 s |
-| Base | 1280 × 720 at 60 fps | 1,200 | 11.90 s |
-| Cinematic, 20 samples and one bounce | 1280 × 720 at 30 fps | 600 | 33.17 s |
+| Preview | 640 × 360 at 15 fps | 300 | 6.09 s |
+| Base | 1280 × 720 at 60 fps | 1,200 | 11.43 s |
+| Cinematic, 20 samples and one bounce | 1280 × 720 at 30 fps | 600 | 32.15 s |
 
 ### Adenylyl cyclase tour on Apple M3 Max
 
-The same 20-second timeline for PDB 1CJK includes a camera orbit, labelled catalytic domains, a molecular surface, a tunnel cutaway and moving 3D distance rulers. Each run started after scene construction. Timings include renderer initialization, surface construction, scene evaluation, GPU readback and H.264 VideoToolbox encoding. Each 1080p run used 4× MSAA, 60 fps and 40 Mbit/s. The draft used 15 fps and 4 Mbit/s.
+An earlier 20-second timeline for PDB 1CJK includes a camera orbit, labelled catalytic domains, a molecular surface, a tunnel cutaway and moving 3D distance rulers. Each run started after scene construction. Timings include renderer initialization, surface construction, scene evaluation, GPU readback and H.264 VideoToolbox encoding. Each 1080p run used 4× MSAA, 60 fps and 40 Mbit/s. The draft used 15 fps and 4 Mbit/s.
 
 | Mode | Output | Frames | Export time | Frames rendered per second |
 | --- | --- | ---: | ---: | ---: |

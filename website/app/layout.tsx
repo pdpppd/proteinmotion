@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${site}/media/gallery/heme-cinematic.jpg`,
+        url: `${site}/media/gallery/lid-window-cinematic.jpg`,
         width: 1280,
         height: 720,
       },
