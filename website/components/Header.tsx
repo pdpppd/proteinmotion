@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import Search from "./Search";
+import MobileNav from "./MobileNav";
 import { repo } from "@/lib/config";
 import { version } from "../package.json";
 export default function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-3 px-5 md:px-10">
+    <header className="sticky top-0 z-30 h-(--header-height) border-b border-line bg-paper/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-2 px-4 sm:px-5 md:px-10">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-semibold tracking-[-.035em] text-xl"
+          className="flex min-w-0 items-center gap-2 text-lg font-semibold tracking-[-.035em] sm:gap-2.5 sm:text-xl"
         >
-          <span className="brand-mark" aria-hidden="true">
+          <span className="brand-mark shrink-0" aria-hidden="true">
             <i />
             <i />
             <i />
@@ -23,7 +24,7 @@ export default function Header() {
         </Link>
         <nav
           aria-label="Main navigation"
-          className="flex items-center gap-4 md:gap-7"
+          className="flex shrink-0 items-center gap-1 sm:gap-4 md:gap-7"
         >
           <Link
             href="/docs/getting-started/"
@@ -39,11 +40,12 @@ export default function Header() {
           </Link>
           <Link
             href="/gallery/"
-            className="text-sm font-medium text-accent transition hover:text-ink"
+            className="hidden min-h-11 items-center text-sm font-medium text-accent transition hover:text-ink min-[380px]:inline-flex max-sm:px-2"
           >
             Gallery
           </Link>
           <Search />
+          <MobileNav />
           <a
             href={repo}
             aria-label="ProteinMotion on GitHub"

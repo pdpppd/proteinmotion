@@ -99,6 +99,22 @@ export function compile(markdown: string) {
   const parser = new Marked({ gfm: true });
   parser.use({
     renderer: {
+      // Repeat column labels inside wide tables when rows stack on phones.
+      table({ header, rows }) {
+        if (header.length < 3) return false;
+        const headings = header.map((cell) => this.tablecell(cell)).join("");
+        const body = rows.map((row) => {
+          const cells = row.map((cell, index) => {
+            if (index === 0) return this.tablecell(cell);
+            const align = cell.align ? ` align="${cell.align}"` : "";
+            const label = escape(header[index].text);
+            const value = this.parser.parseInline(cell.tokens);
+            return `<td${align}><span class="column-label" aria-hidden="true">${label}</span><span>${value}</span></td>`;
+          });
+          return `<tr>${cells.join("")}</tr>`;
+        });
+        return `<table class="wide-table"><thead><tr>${headings}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+      },
       heading({ tokens, depth, text }) {
         const plain = text.replace(/[`*]/g, "");
         const slug = plain

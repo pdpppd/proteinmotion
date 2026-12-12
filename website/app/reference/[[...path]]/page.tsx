@@ -69,14 +69,14 @@ export default async function ReferencePage({ params }: Props) {
   return (
     <main
       id="main"
-      className="mx-auto grid max-w-[1600px] gap-10 px-5 py-8 md:px-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:py-12"
+      className="mx-auto grid max-w-[1600px] grid-cols-1 gap-10 px-4 py-5 sm:px-5 sm:py-8 md:px-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:py-12"
     >
       <aside className="hidden lg:block">
         <div className="sticky top-28 max-h-[calc(100dvh-140px)] overflow-y-auto pb-8">
           <ReferenceNav module={module} symbol={name} />
         </div>
       </aside>
-      <article className="min-w-0">
+      <article className="min-w-0 wrap-anywhere">
         <details
           key={path.join("/")}
           className="mb-7 rounded-lg border border-line p-4 lg:hidden"

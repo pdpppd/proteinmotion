@@ -15,21 +15,20 @@ export default function Gallery() {
   return (
     <main
       id="main"
-      className="mx-auto max-w-[1400px] px-5 pb-12 pt-8 md:px-10 md:pt-12"
+      className="mx-auto max-w-[1400px] px-4 pb-12 pt-5 sm:px-5 sm:pt-8 md:px-10 md:pt-12"
     >
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 sm:mb-7 sm:gap-y-4">
         <div>
-          <h1 className="text-4xl font-medium tracking-[-.05em] md:text-5xl">
+          <h1 className="text-[clamp(1.65rem,7.7vw,2.25rem)] font-medium leading-tight tracking-[-.05em] md:text-5xl">
             Molecular film gallery
           </h1>
-          <p className="mt-3 text-[15px] text-muted">
-            Choose a scene, then switch render modes at the same moment in the
-            film.
+          <p className="mt-2 text-[15px] text-muted sm:mt-3">
+            Switch render modes without losing your place in the film.
           </p>
         </div>
         <Link
           href="/docs/getting-started/#install-the-rust-renderer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent"
+          className="inline-flex items-center gap-1.5 text-sm max-sm:min-h-11 font-medium text-accent"
         >
           Run the examples <ArrowRightIcon />
         </Link>

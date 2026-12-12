@@ -16,26 +16,29 @@ const snippet = `class MyFilm(ProteinScene):
         self.play(PlayTrajectory(p), run_time=8)`;
 export default function Home() {
   return (
-    <main id="main" className="mx-auto max-w-[1400px] px-5 md:px-10">
-      <section className="grid items-center gap-6 pb-10 pt-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-14 lg:gap-y-6 lg:pb-20 lg:pt-20">
+    <main id="main" className="mx-auto max-w-[1400px] px-4 sm:px-5 md:px-10">
+      <section className="grid grid-cols-1 items-center gap-5 pb-10 pt-6 sm:gap-6 sm:pt-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-14 lg:gap-y-6 lg:pb-20 lg:pt-20">
         <div className="min-w-0">
-          <h1 className="max-w-lg text-[2.25rem] font-medium leading-[1.05] tracking-[-.055em] sm:text-[3.7rem]">
+          <h1 className="max-w-lg text-[clamp(1.875rem,8.5vw,3rem)] font-medium leading-[1.05] tracking-[-.055em] sm:text-[3.7rem]">
             Molecular animation <br />
             <span className="text-muted">in Python</span>
           </h1>
-          <p className="mt-5 max-w-md text-base sm:text-[17px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted sm:mt-5 sm:text-[17px]">
             Animate proteins, DNA and RNA from real structures and trajectories.
             Direct the camera, reveal a binding site and track residues with
             callouts. One Rust renderer takes the scene from a quick draft to a
             ray-traced film.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
-            <Link href="/gallery/" className="button-primary max-sm:px-3">
+          <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
+            <Link
+              href="/gallery/"
+              className="button-primary max-sm:px-3 max-[360px]:w-full"
+            >
               <PlayIcon /> Explore the gallery
             </Link>
             <Link
               href="/docs/getting-started/#install-the-rust-renderer"
-              className="button-secondary max-sm:px-3"
+              className="button-secondary max-sm:px-3 max-[360px]:w-full"
             >
               Get started <ArrowRightIcon />
             </Link>
@@ -45,8 +48,8 @@ export default function Home() {
           <HeroPlayer />
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <div className="code-block flex max-w-md items-center gap-2 px-4 py-3">
-            <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-xs">
+          <div className="code-block flex max-w-md items-center gap-2 py-2 pl-3 pr-1 sm:pl-4">
+            <code className="min-w-0 flex-1 text-xs leading-5 wrap-anywhere">
               git clone https://github.com/pdpppd/proteinmotion.git
             </code>
             <button
@@ -100,7 +103,7 @@ export default function Home() {
           </div>
         ))}
       </section>
-      <section className="grid gap-10 py-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-24 lg:py-24">
+      <section className="grid grid-cols-1 gap-10 py-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-24 lg:py-24">
         <div>
           <h2 className="max-w-sm text-3xl font-medium leading-tight tracking-[-.035em]">
             Define each animation <br />

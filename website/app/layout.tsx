@@ -48,7 +48,7 @@ export default function RootLayout({
         <footer className="mt-16 border-t border-line">
           <div className="mx-auto flex max-w-[1400px] flex-wrap justify-between gap-5 px-5 py-8 text-xs leading-relaxed text-muted md:px-10">
             <span>ProteinMotion · Open source under the MIT license.</span>
-            <div className="flex gap-5">
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
               <Link href="/docs/rendering/">Rendering</Link>
               <a href={`${repo}/blob/main/LICENSE`}>License</a>
               <a href={pypi}>PyPI</a>

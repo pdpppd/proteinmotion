@@ -28,6 +28,7 @@ export default function GalleryBrowser({
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("cinematic");
   const featured = items.filter((item) => item.variants);
   const titles = useMemo(
@@ -61,7 +62,7 @@ export default function GalleryBrowser({
       setCategory(
         wanted && categories.some((c) => c.id === wanted) ? wanted : ALL,
       );
-      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const hash = window.location.hash.slice(1);
       const id = items.some((i) => i.id === hash)
         ? hash
         : items.some((i) => i.id === `film-${hash}`)
@@ -79,6 +80,8 @@ export default function GalleryBrowser({
   }, [items, categories]);
 
   const chooseCategory = (id: string) => {
+    // A category link can be far down the unfiltered list.
+    library.current?.scrollIntoView({ block: "start", behavior: "instant" });
     setCategory(id);
     const url = new URL(window.location.href);
     if (id === ALL) url.searchParams.delete("category");
@@ -90,11 +93,19 @@ export default function GalleryBrowser({
     setOpenId(id);
     const url = new URL(window.location.href);
     url.hash = id ?? "";
-    window.history.replaceState(
-      null,
-      "",
-      id ? url : url.href.replace(/#$/, ""),
-    );
+    // A gallery visit owns a single history entry, even after Next/Previous.
+    // A shared link can open directly in a dialog without such an entry.
+    if (id && !window.location.hash) {
+      window.history.pushState({ sceneDialog: true }, "", url);
+    } else if (!id && window.history.state?.sceneDialog) {
+      window.history.back();
+    } else {
+      window.history.replaceState(
+        { sceneDialog: !!id && !!window.history.state?.sceneDialog },
+        "",
+        url,
+      );
+    }
   }, []);
 
   // "/" focuses the search box unless the visitor is typing elsewhere.
@@ -142,7 +153,10 @@ export default function GalleryBrowser({
           change={setMode}
         />
       )}
-      <div className="sticky top-[76px] z-20 -mx-5 border-b border-line bg-paper/95 px-5 py-4 backdrop-blur-sm md:-mx-10 md:px-10">
+      <div
+        ref={library}
+        className="z-20 -mx-4 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur-sm sm:-mx-5 sm:px-5 md:-mx-10 md:px-10 lg:sticky lg:top-(--header-height) lg:py-4"
+      >
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-2xl font-medium tracking-[-.04em] sm:text-3xl">
             Scene library
@@ -150,12 +164,12 @@ export default function GalleryBrowser({
           <p className="text-xs text-muted" role="status" aria-live="polite">
             {visible.length} {visible.length === 1 ? "example" : "examples"}
           </p>
-          <div className="flex w-full gap-2 sm:w-auto sm:flex-1 sm:justify-end md:max-w-[610px]">
+          <div className="grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:max-w-[610px] lg:flex-1">
             <select
               aria-label="Gallery category"
               value={category}
               onChange={(e) => chooseCategory(e.target.value)}
-              className="w-[39%] max-w-56 truncate rounded-lg border border-line bg-white px-2 text-sm font-medium text-ink sm:w-48"
+              className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-2 text-base font-medium text-ink lg:text-sm"
             >
               {[{ id: ALL, title: "All categories" }, ...categories].map(
                 (tab) => (
@@ -165,7 +179,7 @@ export default function GalleryBrowser({
                 ),
               )}
             </select>
-            <label className="relative flex min-w-0 flex-1 items-center sm:max-w-sm">
+            <label className="relative flex min-w-0 items-center">
               <span className="sr-only">Search examples</span>
               <MagnifyingGlassIcon className="pointer-events-none absolute left-3 h-4 w-4 text-muted" />
               <input
@@ -174,7 +188,7 @@ export default function GalleryBrowser({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Feature, API or PDB ID"
-                className="w-full rounded-lg border border-line bg-white py-2.5 pl-9 pr-10 text-sm outline-none transition focus:border-accent"
+                className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-white py-2 pl-9 pr-3 text-base outline-none transition focus:border-accent sm:pr-9 lg:text-sm"
               />
               {!query && (
                 <kbd className="pointer-events-none absolute right-3 hidden font-mono text-xs text-muted/70 sm:inline">
@@ -192,12 +206,12 @@ export default function GalleryBrowser({
           </p>
         )}
         {!visible.length && (
-          <div className="rounded-xl border border-dashed border-line px-6 py-16 text-center">
+          <div className="wrap-anywhere rounded-xl border border-dashed border-line px-4 py-10 text-center">
             <p className="text-sm text-muted">
               No examples match “{query.trim()}”
               {category !== ALL ? ` in ${active?.title}` : ""}.
             </p>
-            <div className="mt-4 flex justify-center gap-3">
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
               {category !== ALL && counts[ALL] > 0 && (
                 <button
                   className="button-secondary py-2"
@@ -228,13 +242,13 @@ export default function GalleryBrowser({
                 </h2>
                 <button
                   onClick={() => chooseCategory(section.id)}
-                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-[13px] font-medium text-accent"
                 >
                   {section.count} examples <ArrowRightIcon />
                 </button>
               </div>
             )}
-            <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((item) => (
                 <li key={item.id} id={item.id} className="min-w-0 scroll-mt-48">
                   <Card
@@ -331,12 +345,12 @@ function Card({
           {seconds(item.duration)}
         </span>
       </div>
-      <div className="mt-3 flex items-start justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h3 className="text-[17px] font-medium leading-snug tracking-tight group-hover:text-accent">
           {item.title}
         </h3>
         {item.pdb && (
-          <span className="mt-0.5 shrink-0 font-mono text-[10px] text-muted">
+          <span className="mt-0.5 font-mono text-xs text-muted wrap-anywhere">
             {item.pdb}
           </span>
         )}
@@ -346,7 +360,7 @@ function Card({
           {label}
         </p>
       )}
-      <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-muted">
+      <p className="mt-1.5 text-sm leading-6 text-muted sm:line-clamp-2">
         {item.summary}
       </p>
     </button>
@@ -378,10 +392,6 @@ function Detail({
       element.showModal();
       element.focus(); // Arrow keys step through examples; no control starts focused.
     }
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
   }, []);
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
@@ -404,24 +414,31 @@ function Detail({
       tabIndex={-1}
       className="gallery-dialog outline-none"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <p className="min-w-0 truncate text-xs text-muted">
-          <span className="font-medium text-accent">{category}</span>
-          {position && <span> · {position}</span>}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-1 sm:px-5 sm:py-2">
+        <p className="min-w-0 text-xs leading-5 text-muted wrap-anywhere">
+          <span className="block font-medium text-accent sm:inline">
+            {category}
+          </span>
+          {position && (
+            <span>
+              <span className="hidden sm:inline"> · </span>
+              {position}
+            </span>
+          )}
         </p>
         <div className="flex items-center gap-1">
           {onStep && (
             <>
               <button
                 onClick={() => onStep(-1)}
-                className="rounded p-2 hover:bg-paper"
+                className="flex size-11 items-center justify-center rounded hover:bg-paper active:bg-accent-soft"
                 aria-label="Previous example"
               >
                 <ArrowLeftIcon />
               </button>
               <button
                 onClick={() => onStep(1)}
-                className="rounded p-2 hover:bg-paper"
+                className="flex size-11 items-center justify-center rounded hover:bg-paper active:bg-accent-soft"
                 aria-label="Next example"
               >
                 <ArrowRightIcon />
@@ -430,15 +447,18 @@ function Detail({
           )}
           <button
             onClick={() => dialog.current?.close()}
-            className="rounded p-2 hover:bg-paper"
+            className="flex size-11 items-center justify-center rounded hover:bg-paper active:bg-accent-soft"
             aria-label="Close"
           >
             <Cross2Icon />
           </button>
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:overflow-hidden">
-        <div className="min-w-0 p-5 lg:overflow-y-auto">
+      <div
+        key={item.id}
+        className="grid min-h-0 flex-1 grid-cols-1 content-start overflow-y-auto overscroll-contain lg:content-stretch lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:overflow-hidden"
+      >
+        <div className="min-w-0 p-4 sm:p-5 lg:overflow-y-auto">
           <div className="overflow-hidden rounded-lg">
             <Player key={item.id} item={item} mode={mode} />
           </div>
@@ -463,13 +483,13 @@ function Detail({
             {item.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted"
+                className="wrap-anywhere rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[11px] text-muted"
               >
                 {tag}
               </span>
             ))}
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] [&>a]:min-h-11">
             <a
               href={item.sourceUrl}
               className="inline-flex items-center gap-1.5 font-medium text-accent"
@@ -490,7 +510,7 @@ function Detail({
             </span>
           </div>
         </div>
-        <div className="min-w-0 border-t border-line bg-paper/60 p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
+        <div className="min-w-0 border-t border-line bg-paper/60 p-4 sm:p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
           <p className="example-label">
             Render <span>From a source checkout</span>
           </p>
@@ -508,7 +528,7 @@ function Detail({
                   <a
                     href={item.script}
                     download
-                    className="inline-flex items-center gap-1 text-accent"
+                    className="inline-flex min-h-11 items-center gap-1 text-accent"
                   >
                     <DownloadIcon /> Download Python
                   </a>

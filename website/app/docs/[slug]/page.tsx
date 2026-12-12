@@ -60,7 +60,7 @@ export default async function Guide({
           <Link
             href={`/docs/${g.slug}/`}
             aria-current={slug === g.slug ? "page" : undefined}
-            className={`my-0.5 block rounded-md px-3 py-2 text-[13px] transition ${slug === g.slug ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-ink/5 hover:text-ink"}`}
+            className={`my-0.5 block rounded-md px-3 py-3 text-sm transition lg:py-2 lg:text-[13px] ${slug === g.slug ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-ink/5 hover:text-ink"}`}
           >
             {g.title}
           </Link>
@@ -71,14 +71,14 @@ export default async function Guide({
   return (
     <main
       id="main"
-      className="mx-auto grid max-w-[1600px] gap-10 px-5 py-8 md:px-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-10 lg:py-12"
+      className="mx-auto grid max-w-[1600px] grid-cols-1 gap-10 px-4 py-5 sm:px-5 sm:py-8 md:px-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-10 lg:py-12"
     >
       <aside className="hidden lg:block">
         <div className="sticky top-28 max-h-[calc(100dvh-140px)] overflow-y-auto pb-8">
           {menu}
         </div>
       </aside>
-      <article className="min-w-0">
+      <article className="min-w-0 wrap-anywhere">
         <details
           key={slug}
           className="mb-7 rounded-lg border border-line p-4 lg:hidden"
@@ -88,7 +88,7 @@ export default async function Guide({
           </summary>
           <div className="pt-4">{menu}</div>
         </details>
-        <h1 className="text-4xl font-medium leading-tight tracking-[-.045em]">
+        <h1 className="text-3xl font-medium leading-tight sm:text-4xl tracking-[-.045em]">
           {guide.title}
         </h1>
         <p className="mt-4 border-b border-line pb-8 text-base leading-relaxed text-muted">
@@ -98,7 +98,7 @@ export default async function Guide({
           <summary className="text-sm text-muted">On this page</summary>
           <nav
             aria-label="On this page"
-            className="mt-4 grid gap-3 text-sm sm:grid-cols-2"
+            className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2"
           >
             {toc
               .filter((item) => item.depth <= 3)

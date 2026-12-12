@@ -121,7 +121,10 @@ export function Parameters({ parameters }: { parameters: Parameter[] }) {
                     {p.kind.startsWith("variadic") ? "—" : "Required"}
                   </span>
                 ) : (
-                  <code>{p.default}</code>
+                  <>
+                    <span className="text-muted sm:hidden">Default </span>
+                    <code>{p.default}</code>
+                  </>
                 )}
               </td>
               <td>
@@ -194,7 +197,7 @@ export function ReferenceIndex() {
       <h2 id="module-index" className="reference-heading">
         Module index
       </h2>
-      <div className="grid gap-x-10 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 xl:grid-cols-2">
         {reference.modules.map((m) => (
           <section className="min-w-0 border-t border-line py-6" key={m.id}>
             <Link

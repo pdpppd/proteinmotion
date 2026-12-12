@@ -12,7 +12,18 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 100px;
+    --header-height: 4rem;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (width >= 40rem) {
+    html {
+      --header-height: 4.8125rem;
+    }
+  }
+  html:has(dialog:modal) {
+    overflow: hidden;
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
@@ -24,6 +35,7 @@
   button,
   a,
   input,
+  select,
   summary,
   pre {
     outline-offset: 5px;
@@ -65,7 +77,18 @@
     @apply fixed left-4 top-4 z-50 -translate-y-24 rounded bg-accent px-4 py-3 text-white focus:translate-y-0;
   }
   .search-dialog {
-    @apply fixed inset-x-4 top-[12dvh] mx-auto m-0 w-auto max-w-xl overflow-hidden rounded-xl border border-line bg-white p-0 shadow-2xl;
+    @apply fixed inset-x-3 mx-auto my-0 w-auto max-w-xl flex-col overflow-hidden rounded-xl border border-line bg-white p-0 shadow-2xl;
+    --search-top: min(12dvh, 6rem);
+    top: calc(var(--search-offset, 0px) + var(--search-top));
+    max-height: calc(var(--search-height, 100dvh) - var(--search-top) - 1rem);
+  }
+  .search-dialog[open] {
+    display: flex;
+  }
+  @media (width < 40rem), (height < 32rem) {
+    .search-dialog {
+      --search-top: 0.75rem;
+    }
   }
   .search-dialog::backdrop {
     background: rgb(22 35 29 / 0.4);
@@ -78,13 +101,21 @@
     @apply flex items-center justify-between border-b border-[#dbe2de] bg-[#e6ede8] px-4 py-2 font-mono text-[10px] text-muted;
   }
   .copy-code {
-    @apply rounded px-2 py-1 text-[10px] font-medium transition hover:bg-ink/10 hover:text-ink active:scale-[.98];
+    @apply min-h-11 rounded px-3 py-1 text-xs sm:min-h-0 sm:px-2 sm:text-[10px] font-medium transition hover:bg-ink/10 hover:text-ink active:scale-[.98];
   }
   .code-block pre {
     @apply m-0 overflow-x-auto px-5 py-5 text-[12px] leading-[1.85];
   }
   .code-block code {
     @apply font-mono text-[#253c31];
+  }
+  @media (width < 40rem) {
+    .code-toolbar {
+      @apply py-0 pl-3 pr-1 text-xs;
+    }
+    .code-block pre {
+      @apply whitespace-pre-wrap wrap-anywhere p-3 text-[13px] leading-6;
+    }
   }
   .prose-doc {
     @apply text-[14px] leading-[1.9];
@@ -97,16 +128,16 @@
     @apply my-5;
   }
   .prose-doc h2 {
-    @apply mb-5 mt-12 scroll-mt-28 text-2xl font-medium leading-tight tracking-[-.025em];
+    @apply mb-5 mt-12 text-2xl font-medium leading-tight tracking-[-.025em];
   }
   .prose-doc h3 {
-    @apply mb-4 mt-8 scroll-mt-28 text-lg font-medium leading-snug tracking-tight;
+    @apply mb-4 mt-8 text-lg font-medium leading-snug tracking-tight;
   }
   .prose-doc a:not(.heading-anchor) {
     @apply text-accent underline decoration-accent/35 underline-offset-4 hover:decoration-accent;
   }
   .prose-doc .heading-anchor {
-    @apply ml-2 text-base text-muted/0 no-underline focus:text-accent;
+    @apply ml-2 text-base text-muted/0 no-underline focus:text-accent max-sm:hidden;
   }
   .prose-doc h2:hover .heading-anchor,
   .prose-doc h3:hover .heading-anchor {
@@ -139,6 +170,36 @@
   .prose-doc td {
     @apply border-b border-line px-3 py-3 align-top leading-6;
     min-width: 100px;
+  }
+  .column-label {
+    display: none;
+  }
+  @media (width < 48rem) {
+    .prose-doc table {
+      @apply text-[13px];
+    }
+    .prose-doc th,
+    .prose-doc td {
+      @apply min-w-0 px-2;
+    }
+    .wide-table thead {
+      @apply sr-only;
+    }
+    .wide-table tbody {
+      @apply block;
+    }
+    .wide-table tbody tr {
+      @apply grid grid-cols-1 gap-1.5 border-b border-line py-4;
+    }
+    .wide-table tr td {
+      @apply grid grid-cols-[38%_minmax(0,1fr)] gap-3 border-0 p-0 text-left leading-5;
+    }
+    .wide-table td:first-child {
+      @apply mb-1 block text-sm font-medium;
+    }
+    .column-label {
+      @apply block text-muted;
+    }
   }
   .prose-doc blockquote {
     @apply my-6 border-l-2 border-accent bg-accent-soft px-5 py-1 text-muted;
@@ -175,6 +236,12 @@
   .doc-example .code-block pre {
     max-height: 34rem;
     scrollbar-gutter: stable;
+  }
+  @media (width < 40rem) {
+    .doc-example .code-block pre {
+      max-height: 60dvh;
+      scrollbar-gutter: auto;
+    }
   }
   .doc-example video {
     @apply block aspect-video w-full rounded-lg bg-[#0b1220];
@@ -237,7 +304,7 @@
 
 @layer components {
   .reference-title {
-    @apply mb-5 break-words text-3xl font-medium leading-tight tracking-tight sm:text-4xl;
+    @apply mb-5 wrap-anywhere text-[clamp(1.5rem,6vw,1.875rem)] font-medium leading-tight tracking-tight sm:text-4xl;
   }
   .reference-intro {
     @apply my-5 max-w-[85ch] text-sm leading-7;
@@ -250,7 +317,7 @@
     @apply font-mono text-xs;
   }
   .reference-heading {
-    @apply mb-5 mt-12 scroll-mt-28 text-2xl font-medium tracking-tight;
+    @apply mb-5 mt-12 scroll-mt-16 text-2xl font-medium tracking-tight;
   }
   .reference-subheading {
     @apply mb-4 mt-7 text-base font-medium;
@@ -267,18 +334,45 @@
   .reference-table td {
     @apply border-b border-line px-3 py-3 align-top;
   }
-  .reference-table td:first-child {
-    min-width: 155px;
-  }
-  .reference-table td:last-child {
-    min-width: 230px;
+  @media (width >= 40rem) {
+    .reference-table td:first-child {
+      min-width: 155px;
+    }
+    .reference-table td:last-child {
+      min-width: 230px;
+    }
   }
   .reference-table code {
     @apply font-mono text-[11px];
     overflow-wrap: anywhere;
   }
+  /* Keep each parameter next to its default and explanation on phones. */
+  @media (width < 40rem) {
+    .reference-table table,
+    .reference-table tbody {
+      display: block;
+    }
+    .reference-table thead {
+      @apply sr-only;
+    }
+    .reference-table tr {
+      @apply grid grid-cols-1 gap-1 border-b border-line py-4;
+    }
+    .reference-table tr > td {
+      @apply min-w-0 wrap-anywhere border-0 p-0 text-sm;
+    }
+    .reference-table td:first-child {
+      @apply font-medium;
+    }
+    .reference-table code {
+      @apply text-[13px];
+    }
+    .reference-nav details a {
+      @apply py-3 text-sm;
+    }
+  }
   .reference-member {
-    @apply my-10 scroll-mt-28 border-t border-line pt-8;
+    @apply my-10 scroll-mt-16 border-t border-line pt-8;
   }
   .reference-nav a {
     @apply rounded py-1.5 text-xs leading-5 hover:text-accent;
@@ -293,7 +387,13 @@
 }
 @layer components {
   .gallery-dialog {
-    @apply fixed inset-0 m-auto flex h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[1500px] flex-col overflow-hidden rounded-xl border border-line bg-white p-0 shadow-2xl md:h-[calc(100dvh-4rem)] md:w-[calc(100vw-4rem)];
+    @apply fixed inset-0 m-auto flex h-dvh max-h-dvh w-full max-w-[1500px] flex-col overflow-hidden overscroll-contain border-line bg-white p-0 shadow-2xl sm:h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:rounded-xl sm:border md:h-[calc(100dvh-4rem)] md:w-[calc(100%-4rem)];
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (height < 32rem) {
+    .gallery-dialog {
+      @apply h-dvh w-full rounded-none border-0;
+    }
   }
   .gallery-dialog:not([open]) {
     display: none;

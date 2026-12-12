@@ -27,6 +27,25 @@ export default function Search() {
     return () => controller.abort();
   }, [requested, items.length]);
   const modal = useRef<HTMLDialogElement>(null);
+  // The software keyboard can shrink the visual viewport without changing dvh.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = modal.current;
+    if (!requested || !viewport || !dialog) return;
+    const resize = () => {
+      dialog.style.setProperty("--search-height", viewport.height + "px");
+      dialog.style.setProperty("--search-offset", viewport.offsetTop + "px");
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+      dialog.style.removeProperty("--search-height");
+      dialog.style.removeProperty("--search-offset");
+    };
+  }, [requested]);
   const [query, setQuery] = useState("");
   const open = () => {
     setQuery("");
@@ -71,11 +90,11 @@ export default function Search() {
   return (
     <>
       <button
-        className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm text-muted transition hover:border-ink/30 active:scale-[.98]"
+        className="flex size-11 items-center justify-center gap-2 rounded-lg text-sm text-ink sm:h-auto sm:w-auto sm:border sm:border-line sm:bg-white sm:px-3 sm:py-2 sm:text-muted transition hover:border-ink/30 active:scale-[.98]"
         onClick={open}
         aria-label="Search documentation"
       >
-        <MagnifyingGlassIcon className="h-4 w-4" />
+        <MagnifyingGlassIcon className="size-5 sm:size-4" />
         <span className="hidden sm:inline">Search docs</span>
         <kbd className="ml-5 hidden font-mono text-xs text-muted/70 md:inline">
           ⌘ K
@@ -93,14 +112,14 @@ export default function Search() {
           if (e.target === e.currentTarget) close();
         }}
       >
-        <div className="border-b border-line p-5">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="shrink-0 border-b border-line px-4 pb-3 pt-1 sm:p-5">
+          <div className="mb-1 flex items-center justify-between sm:mb-3">
             <h2 id="search-title" className="font-semibold">
               Search documentation
             </h2>
             <button
               onClick={close}
-              className="rounded p-1.5 hover:bg-paper"
+              className="-mr-2 flex size-11 items-center justify-center rounded hover:bg-paper"
               aria-label="Close search"
             >
               <Cross2Icon />
@@ -114,11 +133,11 @@ export default function Search() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try focus, contact map, or trajectory…"
+            placeholder="Search guides and API…"
             className="w-full rounded-lg border border-line bg-paper px-4 py-3 text-base outline-none focus:border-accent"
           />
         </div>
-        <div className="max-h-[60dvh] overflow-y-auto p-2">
+        <div className="min-h-0 max-h-[60dvh] overflow-y-auto overscroll-contain p-2">
           <p className="px-3 py-2 text-xs text-muted" role="status">
             {failed
               ? "Search could not load. Reopen the dialog to retry."
@@ -134,7 +153,7 @@ export default function Search() {
                 onClick={close}
                 key={item.href}
                 href={item.href}
-                className="group flex items-center justify-between rounded-lg px-3 py-3 hover:bg-paper focus:bg-paper"
+                className="group flex items-center justify-between rounded-lg wrap-anywhere px-3 py-3 hover:bg-paper focus:bg-paper"
               >
                 <div>
                   <div className="text-sm font-semibold">{item.title}</div>
@@ -146,7 +165,7 @@ export default function Search() {
               </Link>
             ))
           ) : (
-            <div className="px-3 py-8">
+            <div className="px-3 py-8 wrap-anywhere">
               <p className="font-medium">No matching pages</p>
               <p className="mt-2 text-sm text-muted">
                 Try an API name such as “Focus”, or a broader term such as
