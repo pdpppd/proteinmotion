@@ -1,6 +1,6 @@
 # Studio looks and film effects
 
-The studio renderer adds camera-relative lighting, material presets, ambient occlusion,
+Base uses the Rust renderer and accepts the existing `studio` alias. It provides camera-relative lighting, material presets, ambient occlusion,
 molecular surfaces, and optional film effects. Set the look with one object:
 
 ```python
@@ -185,26 +185,25 @@ depends on the pixel's luminance: midtones receive more texture; black and white
 receive none. Its seed combines `grain_seed` with the scene time at `grain_fps`.
 Seeking to the same time produces the same grain, regardless of render order.
 
-**Bloom** spreads bright highlights through a multiscale blur. `bloom_threshold`
+**Bloom** spreads bright highlights with a local filter in Base. The original Python Studio renderer uses a multiscale blur. `bloom_threshold`
 uses the renderer's display-referred HDR values, where 1 is display white.
 `bloom_radius` scales the spread (default 1). Bloom keeps the source light's color.
 
 **Halation** creates a local red/amber fringe around bright boundaries. A blurred
 highlight mask minus the original mask avoids tinting uniform bright areas.
-`halation_radius` is the blur sigma in 1080p design pixels and scales with output
+`halation_radius` controls the spread in 1080p design pixels and scales with output
 height. The default `halation_color` is `(1.0, 0.22, 0.045)`. Halation is an artistic
 screen-space approximation, not a physical film-stock model.
 
-Effects run once on the combined image after transparency layers have been blended.
-Bloom and halation are extracted independently, before either is added to the image.
-They do not require each other to be enabled. Grain runs last, before the text overlay.
+Base samples nearby opaque highlights and depth while it resolves transparent layers.
+Bloom and halation can each be enabled independently. Grain runs last, before the text overlay.
 
 For many stills, reuse a renderer and let the scene supply the current time:
 
 ```python
-from proteinmotion.studio import StudioRenderer
+from proteinmotion import RustRenderer
 
-with StudioRenderer(3840, 2160, msaa=4, look=look) as renderer:
+with RustRenderer(3840, 2160, mode="base", msaa=4, look=look) as renderer:
     for time in (2, 5, 8):
         scene.render_frame(time, renderer=renderer, output=f"frame-{time}.png")
 ```
@@ -218,13 +217,12 @@ look alongside a renderer instance to avoid silently ignoring settings.
 
 ```bash
 proteinmotion still examples/studio_buried_ligand.py BuriedRibose \
-  --time 19.8 --renderer studio --lighting dramatic --material medium \
+  --time 19.8 --mode base --lighting dramatic --material medium \
   --effects film --grain 0.025 --halation warm \
   --width 3840 --height 2160 -o ribose-4k.png
 ```
 
-The same flags work with `proteinmotion render`. Preset flags require
-`--renderer studio`. Invalid names, non-finite strengths, and invalid sizes fail
+The same flags work with `proteinmotion render`. Preset flags select Base when no mode is specified. Invalid names, non-finite strengths, and invalid sizes fail
 before GPU allocation.
 
 Run `python examples/studio_presets.py` to render 14 full-resolution 4K examples
@@ -333,6 +331,6 @@ seven-second 60 fps comparison turntable in `output/studio-cartoons/`.
 
 ## Shared settings and preview
 
-Define `renderer = "studio"` and `look = StudioLook(...)` on your scene class, or pass them to the scene constructor. `scene.preview()`, `render_frame()` and `render()` inherit both. CLI flags override only the values supplied. Studio is also available through `proteinmotion preview film.py Movie --renderer studio`.
+Define `renderer = "base"` and `look = StudioLook(...)` on your scene class, or pass them to the scene constructor. `scene.preview(renderer="base")`, `render_frame()` and `render()` use those looks. CLI flags override only the values supplied. The interactive window uses Preview unless you request `--mode base`.
 
 Use `look.with_presets(material="rough", effects="clean")` or `dataclasses.replace()` to derive looks while preserving explicit overrides. Preset assignment re-resolves inherited fields. Light and halation colors accept hex strings as well as RGB triples. Create a new renderer after changing shader/geometry settings on an existing look; scene exports do this automatically.

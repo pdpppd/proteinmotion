@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class LargeAssembly(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="studio", material="medium", effects="subtle")
 
     def construct(self):

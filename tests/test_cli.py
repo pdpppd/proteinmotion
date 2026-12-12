@@ -105,3 +105,17 @@ def test_native_still_ignores_eevee_samples(monkeypatch, tmp_path):
     flags = ("--width", "64", "--height", "48", "--samples", "0")
     output = run_cli(monkeypatch, tmp_path, "native", "still", *flags)
     assert output.stat().st_size > 0
+
+
+def test_trace_options_override_scene(monkeypatch, tmp_path):
+    from proteinmotion import TraceOptions
+
+    scene = ProteinScene(renderer="trace", trace=TraceOptions(samples=20, bounces=2, key=1.2))
+    monkeypatch.setattr(cli, "load_scene", lambda *a, **k: scene)
+    monkeypatch.setattr(ProteinScene, "render_frame", lambda *a, **k: None)
+    run_cli(monkeypatch, tmp_path, "native", "still", "--samples", "8", "--no-denoise", "--exposure", "1")
+    assert scene.trace == TraceOptions(samples=8, bounces=2, key=1.2, denoise=False, exposure=1)
+    with pytest.raises(SystemExit):
+        run_cli(monkeypatch, tmp_path, "native", "still", "--renderer", "trace", "--samples", "0")
+    with pytest.raises(SystemExit):
+        run_cli(monkeypatch, tmp_path, "native", "still", "--renderer", "studio", "--bounces", "2")

@@ -16,18 +16,18 @@ export const metadata: Metadata = {
     template: "%s · ProteinMotion",
   },
   description:
-    "Animate proteins, DNA, and RNA in Python with GPU rendering on macOS and Windows with NVIDIA graphics. Platform and video encoder selection are automatic.",
+    "Animate proteins, DNA, and RNA in Python with GPU rendering on Apple silicon and NVIDIA GPUs. Compare Preview, Base and Cinematic in the film gallery.",
   icons: { icon: asset("icon.svg") },
   openGraph: {
     title: "ProteinMotion",
     description:
-      "Protein, DNA, and RNA animation in Python. GPU rendering on Apple silicon Macs and Windows PCs with NVIDIA graphics.",
+      "Protein, DNA, and RNA animation in Python. GPU rendering on macOS, Linux and Windows.",
     type: "website",
     images: [
       {
-        url: `${site}/media/calmodulin-in-focus.jpg`,
-        width: 1920,
-        height: 1080,
+        url: `${site}/media/gallery/heme-cinematic.jpg`,
+        width: 1280,
+        height: 720,
       },
     ],
   },

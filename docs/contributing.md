@@ -56,13 +56,13 @@ Use `output=<example-id>` after the language in a Markdown code fence to pair a 
 
 ### Gallery examples
 
-The website gallery shows one short Studio scene per feature. Each scene is a runnable file in `examples/gallery/`, listed with its category, title, summary, search tags, and poster time in `examples/gallery/catalog.json`. To add an example, write the scene, add its catalog entry, and render it:
+The film gallery combines single-feature Base scenes and multi-mode comparisons. Each scene is a runnable file in `examples/`, listed with its category, title, summary, search tags, and poster time in `examples/gallery/catalog.json`. To add an example, write the scene, add its catalog entry, and render it:
 
 ```bash
 python scripts/render_gallery.py --only <example-id>
 ```
 
-Run the script without `--only` to render every example. Clips are 1280 × 720 at 60 fps. An entry whose `scene` is a list of four scenes is tiled 2 × 2, for looks such as lighting presets that cannot change during a scene. The manifest records each scene's source and input hashes, and the website build rejects missing or outdated clips. Watch each new clip before committing it. Geometry that fades to full opacity, such as a base-style change or a density slice, can shift on the last frame of the transition, and a change of surface kind switches immediately.
+Run the script without `--only` to render every example. Base clips are 1280 × 720 at 60 fps. Set `compare` to `true` in a single-scene catalog entry to render the same timeline in Preview (360p15), Base (720p60) and Cinematic (720p30). Use `--codec h264_nvenc` to require NVIDIA hardware encoding. The tiled montage uses a separate final encode. Use `--output-dir` for temporary local storage on a render host. An entry whose `scene` is a list of four scenes is tiled 2 × 2, for looks such as lighting presets that cannot change during a scene. The manifest records each scene's source and input hashes, and the website build rejects missing or outdated clips. Watch each new clip before committing it. Geometry that fades to full opacity, such as a base-style change or a density slice, can shift on the last frame of the transition, and a change of surface kind switches immediately.
 
 ## Publishing
 

@@ -145,6 +145,81 @@ fn shade(p: vec3<f32>, norm: vec3<f32>, base: vec3<f32>) -> vec4<f32> {
 """
 
 
+def molecular_shader(look, *, preview=False, density=False):
+    """The molecule shader, edited as text into the Studio scene shader.
+
+    Every edit finds exact text in shaders/molecule.wgsl. A function there ends at the
+    first line that holds only "}", which is how the edits find a function's end.
+    """
+    code = files("proteinmotion").joinpath("shaders/molecule.wgsl").read_text()
+    if look.cartoon_style == "classic":
+        # Keep the original ribbon_vertex as a plain function, ribbon_sweep, whose
+        # cartoon proportion (object.style.x) becomes an argument. studio_cartoon.wgsl
+        # then defines a new ribbon_vertex that calls ribbon_sweep for uniform ribbons
+        # and nucleotide tubes, and blends with it while the proportion is below 1.
+        start = code.index("@vertex fn ribbon_vertex(")
+        end = code.index("\n}\n", start) + 3
+        body = code[code.index(" {", start) : end].replace("object.style.x", "cartoon")
+        helper = "fn ribbon_sweep(uv:vec2f, instance:u32, cartoon:f32) -> Surface" + body
+        cartoon = files("proteinmotion").joinpath("shaders/studio_cartoon.wgsl").read_text()
+        code = code[:start] + helper + cartoon + code[end:]
+    # The density-grid ray-marcher calls shade(), transparent() and cut_to() from the
+    # molecule shader, so it is compiled into the same module.
+    if preview:
+        return code
+    if density:
+        code += files("proteinmotion").joinpath("shaders/studio_surface.wgsl").read_text()
+    # Swap the native shade() for the Studio lighting model.
+    start = code.index("fn shade(p: vec3<f32>")
+    end = code.index("\n}\n", start) + 3
+    code = code[:start] + _studio_shade(look) + code[end:]
+    # Order-independent transparency: as opacity approaches 1, weight nearer layers much
+    # more strongly, so a fading object converges to its opaque appearance instead of
+    # averaging in the layers behind and snapping when it becomes opaque.
+    # The depth factor is exp(-steep·(relative_depth − 0.5)), where relative_depth runs
+    # from 0 at the fog start to 1 at the fog end and steep rises from 3 at alpha 0 to 48
+    # at alpha 1. The clamp keeps that factor within e^±10.
+    old = "let weight=(0.1+8.0*pow(1.0-relative_depth,3.0))*(0.1+0.9*alpha*alpha*alpha);"
+    if code.count(old) != 1:
+        raise RuntimeError("Studio transparency weight patch did not match")
+    new = (
+        "let steep=3.0+45.0*pow(alpha,4.0);"
+        "let weight=exp(clamp(-steep*(relative_depth-0.5),-10.0,10.0))*(0.1+0.9*alpha*alpha*alpha);"
+    )
+    return code.replace(old, new)
+
+
+def _studio_shade(look):
+    """STUDIO_SHADE with each STUDIO_* placeholder replaced by the look's value."""
+    studio = STUDIO_SHADE
+
+    def vec(values):
+        return "vec3f({:.5f}, {:.5f}, {:.5f})".format(*values)
+
+    # \b keeps STUDIO_KEY from matching inside STUDIO_KEY_COLOR; listing longer names
+    # first would also protect them.
+    for name, value in (
+        ("STUDIO_KEY_DIRECTION", vec(look.key_direction)),
+        ("STUDIO_FILL_DIRECTION", vec(look.fill_direction)),
+        ("STUDIO_RIM_DIRECTION", vec(look.rim_direction)),
+        ("STUDIO_KEY_COLOR", vec(look.key_color)),
+        ("STUDIO_FILL_COLOR", vec(look.fill_color)),
+        ("STUDIO_RIM_COLOR", vec(look.rim_color)),
+        ("STUDIO_SKY", vec(look.sky)),
+        ("STUDIO_GROUND", vec(look.ground)),
+        ("STUDIO_COAT_ROUGHNESS", look.clearcoat_roughness),
+        ("STUDIO_ROUGHNESS", look.roughness),
+        ("STUDIO_SPECULAR", look.specular),
+        ("STUDIO_CLEARCOAT", look.clearcoat),
+        ("STUDIO_KEY", look.key),
+        ("STUDIO_FILL", look.fill),
+        ("STUDIO_RIM", look.rim),
+        ("STUDIO_AMBIENT", look.ambient),
+    ):
+        studio = re.sub(rf"\b{name}\b", value if isinstance(value, str) else f"{float(value):.5f}", studio)
+    return studio
+
+
 class StudioRenderer(Renderer):
     """Renderer with studio lighting, ambient occlusion, bloom, and highlight roll-off.
 
@@ -204,77 +279,7 @@ class StudioRenderer(Renderer):
         return super()._sweep_grid()
 
     def _shader_code(self):
-        """The molecule shader, edited as text into the Studio scene shader.
-
-        Every edit finds exact text in shaders/molecule.wgsl. A function there ends at the
-        first line that holds only "}", which is how the edits find a function's end.
-        """
-        code = super()._shader_code()
-        if self._classic_cartoon:
-            # Keep the original ribbon_vertex as a plain function, ribbon_sweep, whose
-            # cartoon proportion (object.style.x) becomes an argument. studio_cartoon.wgsl
-            # then defines a new ribbon_vertex that calls ribbon_sweep for uniform ribbons
-            # and nucleotide tubes, and blends with it while the proportion is below 1.
-            start = code.index("@vertex fn ribbon_vertex(")
-            end = code.index("\n}\n", start) + 3
-            body = code[code.index(" {", start) : end].replace("object.style.x", "cartoon")
-            helper = "fn ribbon_sweep(uv:vec2f, instance:u32, cartoon:f32) -> Surface" + body
-            cartoon = files("proteinmotion").joinpath("shaders/studio_cartoon.wgsl").read_text()
-            code = code[:start] + helper + cartoon + code[end:]
-        # The density-grid ray-marcher calls shade(), transparent() and cut_to() from the
-        # molecule shader, so it is compiled into the same module.
-        code += files("proteinmotion").joinpath("shaders/studio_surface.wgsl").read_text()
-        # Swap the native shade() for the Studio lighting model.
-        start = code.index("fn shade(p: vec3<f32>")
-        end = code.index("\n}\n", start) + 3
-        code = code[:start] + self._studio_shade() + code[end:]
-        # Order-independent transparency: as opacity approaches 1, weight nearer layers much
-        # more strongly, so a fading object converges to its opaque appearance instead of
-        # averaging in the layers behind and snapping when it becomes opaque.
-        # The depth factor is exp(-steep·(relative_depth − 0.5)), where relative_depth runs
-        # from 0 at the fog start to 1 at the fog end and steep rises from 3 at alpha 0 to 48
-        # at alpha 1. The clamp keeps that factor within e^±10.
-        old = "let weight=(0.1+8.0*pow(1.0-relative_depth,3.0))*(0.1+0.9*alpha*alpha*alpha);"
-        if code.count(old) != 1:
-            raise RuntimeError("Studio transparency weight patch did not match")
-        new = (
-            "let steep=3.0+45.0*pow(alpha,4.0);"
-            "let weight=exp(clamp(-steep*(relative_depth-0.5),-10.0,10.0))*(0.1+0.9*alpha*alpha*alpha);"
-        )
-        return code.replace(old, new)
-
-    def _studio_shade(self):
-        """STUDIO_SHADE with each STUDIO_* placeholder replaced by the look's value."""
-        look = self.look
-        studio = STUDIO_SHADE
-
-        def vec(values):
-            return "vec3f({:.5f}, {:.5f}, {:.5f})".format(*values)
-
-        # \b keeps STUDIO_KEY from matching inside STUDIO_KEY_COLOR; listing longer names
-        # first would also protect them.
-        for name, value in (
-            ("STUDIO_KEY_DIRECTION", vec(look.key_direction)),
-            ("STUDIO_FILL_DIRECTION", vec(look.fill_direction)),
-            ("STUDIO_RIM_DIRECTION", vec(look.rim_direction)),
-            ("STUDIO_KEY_COLOR", vec(look.key_color)),
-            ("STUDIO_FILL_COLOR", vec(look.fill_color)),
-            ("STUDIO_RIM_COLOR", vec(look.rim_color)),
-            ("STUDIO_SKY", vec(look.sky)),
-            ("STUDIO_GROUND", vec(look.ground)),
-            ("STUDIO_COAT_ROUGHNESS", look.clearcoat_roughness),
-            ("STUDIO_ROUGHNESS", look.roughness),
-            ("STUDIO_SPECULAR", look.specular),
-            ("STUDIO_CLEARCOAT", look.clearcoat),
-            ("STUDIO_KEY", look.key),
-            ("STUDIO_FILL", look.fill),
-            ("STUDIO_RIM", look.rim),
-            ("STUDIO_AMBIENT", look.ambient),
-        ):
-            studio = re.sub(
-                rf"\b{name}\b", value if isinstance(value, str) else f"{float(value):.5f}", studio
-            )
-        return studio
+        return molecular_shader(self.look, density=True)
 
     def _setup_scene_targets(self):
         """HDR scene target, plus a multisampled one that resolves into it when MSAA is on."""
@@ -1037,6 +1042,51 @@ class StudioRenderer(Renderer):
         super().close()
 
 
+def grid_colors(protein):
+    """Per-atom rgb and opacity (relative to the protein's), as an (n_atoms, 4) float32 array."""
+    from .geometry import atom_metadata, residue_colors
+    from .styling import current_tints
+
+    if protein.color_scheme == "element":
+        base = atom_metadata(protein)[:, :3]
+    else:
+        base = residue_colors(protein)[[a.residue_index for a in protein.topology.atoms]]
+    # Tint columns: rgb, already scaled by the tint strength, then the strength.
+    tint = current_tints(protein)
+    rgb = base * (1 - tint[:, 3:4]) + tint[:, :3]
+    opacity = protein.atom_opacities / max(protein.opacity, 1e-6)
+    # Ligands, ions and waters are drawn as ball-and-stick; leaving them out of the
+    # surface keeps them visible in their pockets, as in most molecular figures.
+    opacity = np.where(protein.topology.untraced_atoms, 0.0, opacity)
+    return np.column_stack((rgb, opacity)).astype(np.float32)
+
+
+def grid_bounds(protein, look, xyz, radii, spacing=None, dims=None):
+    """Size and align the optional molecular density grid in local coordinates."""
+    options = protein._surface_options
+    resolution = options.resolution if options is not None else 0.7
+    # Margin (Å) around the atom centers: the largest inflated radius plus a few voxels.
+    pad = float(radii.max()) + look.surface_inflation + 3 * resolution + 1.0
+    lo, hi = xyz.min(0) - pad, xyz.max(0) + pad
+    needed = None if spacing is None else np.ceil((hi - lo) / spacing).astype(int) + 1
+    # Reallocate when there is no grid yet, when the molecule no longer fits, or when it
+    # fills less than 40% of the allocated voxels.
+    if spacing is None or np.any(needed > dims) or np.prod(needed) < 0.4 * np.prod(dims):
+        # Choose the spacing and allocate with slack only when the molecule outgrows the
+        # grid. A fixed spacing and a lattice fixed in the molecule's frame keep a moving
+        # surface from being resampled differently every frame, which would shimmer.
+        # The spacing gives about surface_voxels voxels over the enlarged box, but is
+        # never finer than the surface resolution.
+        slack = 1.15
+        spacing = max(resolution, float((np.prod((hi - lo) * slack) / look.surface_voxels) ** (1 / 3)))
+        needed = np.ceil((hi - lo) / spacing).astype(int) + 1
+        dims = np.ceil(needed * slack).astype(int) + 2
+    # Center the grid on the molecule, with its origin on multiples of the spacing.
+    center = (lo + hi) / 2
+    grid_min = np.floor((center - (dims - 1) * spacing / 2) / spacing) * spacing
+    return spacing, dims, grid_min
+
+
 class _GridSurface:
     """Per-protein density grid: splatted by compute shaders, ray-marched in the scene pass.
 
@@ -1121,25 +1171,6 @@ class _GridSurface:
         )
         self.dims = np.asarray(dims)
 
-    def _colors(self):
-        """Per-atom rgb and opacity (relative to the protein's), as an (n_atoms, 4) float32 array."""
-        from .geometry import atom_metadata, residue_colors
-        from .styling import current_tints
-
-        protein = self.protein
-        if protein.color_scheme == "element":
-            base = atom_metadata(protein)[:, :3]
-        else:
-            base = residue_colors(protein)[[a.residue_index for a in protein.topology.atoms]]
-        # Tint columns: rgb, already scaled by the tint strength, then the strength.
-        tint = current_tints(protein)
-        rgb = base * (1 - tint[:, 3:4]) + tint[:, :3]
-        opacity = protein.atom_opacities / max(protein.opacity, 1e-6)
-        # Ligands, ions and waters are drawn as ball-and-stick; leaving them out of the
-        # surface keeps them visible in their pockets, as in most molecular figures.
-        opacity = np.where(protein.topology.untraced_atoms, 0.0, opacity)
-        return np.column_stack((rgb, opacity)).astype(np.float32)
-
     def update(self, encoder):
         """Write this frame's ray-march uniforms; re-splat the grid only when its inputs changed."""
         protein, look = self.protein, self.renderer.look
@@ -1156,30 +1187,11 @@ class _GridSurface:
             str(protein.color_scheme),
         )
         xyz = np.asarray(protein.positions, np.float32)
-        options = protein._surface_options
-        resolution = options.resolution if options is not None else 0.7
-        # Margin (Å) around the atom centers: the largest inflated radius plus a few voxels.
-        pad = float(self.radii.max()) + look.surface_inflation + 3 * resolution + 1.0
-        lo, hi = xyz.min(0) - pad, xyz.max(0) + pad
-        spacing = self.spacing if self.dims is not None else None
-        needed = None if spacing is None else np.ceil((hi - lo) / spacing).astype(int) + 1
-        # Reallocate when there is no grid yet, when the molecule no longer fits, or when it
-        # fills less than 40% of the allocated voxels.
-        if spacing is None or np.any(needed > self.dims) or np.prod(needed) < 0.4 * np.prod(self.dims):
-            # Choose the spacing and allocate with slack only when the molecule outgrows the
-            # grid. A fixed spacing and a lattice fixed in the molecule's frame keep a moving
-            # surface from being resampled differently every frame, which would shimmer.
-            # The spacing gives about surface_voxels voxels over the enlarged box, but is
-            # never finer than the surface resolution.
-            slack = 1.15
-            spacing = max(resolution, float((np.prod((hi - lo) * slack) / look.surface_voxels) ** (1 / 3)))
-            needed = np.ceil((hi - lo) / spacing).astype(int) + 1
+        spacing, dims, grid_min = grid_bounds(protein, look, xyz, self.radii, self.spacing, self.dims)
+        if self.dims is not dims:
             self.spacing = spacing
-            self._allocate(np.ceil(needed * slack).astype(int) + 2)
+            self._allocate(dims)
             self.key = None
-        # Center the grid on the molecule, with its origin on multiples of the spacing.
-        center = (lo + hi) / 2
-        grid_min = np.floor((center - (self.dims - 1) * spacing / 2) / spacing) * spacing
         model = protein.model_matrix
         vp = self.renderer._last_vp
         # struct GridSurface, 60 float32 used of 64. Matrices are transposed because WGSL
@@ -1211,7 +1223,7 @@ class _GridSurface:
         atoms = np.column_stack((xyz, self.radii)).astype(np.float32)
         queue = self.device.queue
         queue.write_buffer(self.atoms, 0, atoms)
-        queue.write_buffer(self.colors, 0, self._colors())
+        queue.write_buffer(self.colors, 0, grid_colors(protein))
         # struct Splat: grid origin and spacing; voxel counts and atom count as uint32 bits;
         # radius inflation (Å) and blobbiness.
         splat = np.zeros(12, np.float32)

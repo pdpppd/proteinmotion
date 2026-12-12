@@ -1,8 +1,81 @@
 # Rendering
 
-Python defines the scene and animation timeline. The GPU renders the molecular geometry, text, and annotations. wgpu-native compiles the same shaders for Metal on macOS and Vulkan on Windows/Linux. VideoToolbox and NVIDIA NVENC provide hardware video encoding.
+Python defines the scene and animation timeline. The GPU renders molecular geometry, text, and annotations. VideoToolbox and NVIDIA NVENC provide hardware video encoding through PyAV.
 
-## Native GPU rendering
+## Preview, Base and Cinematic
+
+`proteinmotion render` and `still` use Base unless the scene chooses a mode. `preview` and `inspect` default to Preview even for a Cinematic scene. Override with `--mode` or `--renderer`. Python uses the `renderer` keyword on scenes and exports. Run `proteinmotion doctor` to see the GPU for each mode. All three run in process on Metal or Vulkan. Only Cinematic requires ray queries.
+
+```bash
+proteinmotion inspect examples/trace_heme.py --times 0 2 3.5 5.9 --columns 2 -o review.png
+proteinmotion preview examples/trace_heme.py
+proteinmotion render examples/trace_heme.py --mode preview -o draft.mp4
+proteinmotion render examples/trace_heme.py --mode base --fps 60 -o heme.mp4
+proteinmotion still examples/trace_heme.py --mode cinematic --time 5 --samples 256 -o heme.png
+```
+
+### Fast iteration
+
+Preview draws the same camera, timeline, callouts, cuts, transparency and 3D geometry with simpler lighting, a 4 × 8 sweep per cartoon segment and single-sample scene coverage. For molecular surfaces it deforms a coarse reference mesh with spacing at least 1.35 Å. Check surface detail in Base and focus in Cinematic before final export.
+
+The Preview CLI fits the scene inside 640 × 640 without upscaling. Draft movies use up to 15 fps. Set `--width`, `--height` and `--fps` to override those export defaults. Python stills and movies retain their scene dimensions and frame rate. Only the interactive window needs the `preview` extra.
+
+`inspect` samples six shot times by default, or the requested seconds in order. The JSON sidecar and stdout give each frame's time, pixel box, visible object counts, cutaway state and a uniform-image flag. Boxes use the upper-left origin and exclusive right and bottom edges. A solid frame can be intentional during a fade. No video encoder or window is needed. For repeated review in a single Python process, keep the renderer open.
+
+```python
+from proteinmotion import RustRenderer
+
+with RustRenderer(640, 360, mode="preview") as gpu:
+    frames = [scene.render_frame(t, renderer=gpu) for t in (0, 2, 3.5)]
+```
+
+### Base
+
+Base keeps molecular states, appearance tracks and indexed meshes on the GPU across frames. It interpolates keyframes in vertex shaders and builds pipelines on first use. One full-screen pass combines transparency, screen-space occlusion, a local highlight filter, vignette and grain. The Rust engine draws vector overlays at the output resolution. It queues up to three GPU readbacks to overlap rendering and video encoding.
+
+The default is 4× MSAA at output resolution with a 10 × 16 sweep per cartoon segment. Set `--msaa 1` for lower geometry cost, or `--supersampling 2` for a finer spatial resolve. Supersampling multiplies both image dimensions and increases memory use quadratically. Compared with the original Studio renderer, Base uses fewer cartoon triangles, a smaller effects kernel and a different treatment of translucent occlusion. Individual highlights, bloom and grain will differ.
+
+The compatibility names `studio` and `auto` select Base. `trace` selects Cinematic. The low-level Python `StudioRenderer` and `Renderer` classes remain available for comparisons. `--renderer native` and `--renderer eevee` still select the original integrations.
+
+### Cinematic
+
+From a checkout, install with `python -m pip install -e '.[preview]'` using a recent stable Rust toolchain. A matching binary wheel includes the extension. Check `trace_device` in `doctor` for hardware support. Driver support for wgpu ray queries varies.
+
+For a scene with a loaded protein `p`, these settings move focus from the whole protein to the selected iron while leaving the camera in place.
+
+```python
+from proteinmotion import FocusPull, TraceOptions
+
+self.renderer = "cinematic"
+self.trace = TraceOptions(samples=64, bounces=2, roughness=0.33, exposure=0.0)
+self.camera.frame(p)
+self.camera.set_focus(p, fstop=18)
+self.play(FocusPull(self.camera, p.select(element="Fe"), fstop=12), run_time=2)
+```
+
+The lens is closed until you set focus. Cinematic samples the aperture for each camera ray. Lower f-stops increase blur. Focus follows the selected atoms, even away from the image center. Use `camera.set_focus(None)` for a pinhole view. Text and callouts are drawn after lens sampling and tone mapping.
+
+| TraceOptions | Default | Effect |
+| --- | --- | --- |
+| `samples` | 32 | Camera paths per pixel, 1–4096. Increase for strong blur, transparency or clean stills. |
+| `bounces` | 1 | Indirect scattering events, 0–8. Zero keeps direct shadows and a simple sky fill. |
+| `denoise` | True | Filter noise using estimated variance and lens blur. Use `--no-denoise` to inspect the raw render. |
+| `roughness` | 0.38 | Lower values give tighter highlights. Range 0.1–1. |
+| `exposure` | 0 | Stops before tone mapping. Each additional stop doubles radiance. |
+| `key`, `rim`, `sky` | 1.35, 1.65, 1 | Intensities of the warm key, cool rim and environment. |
+| `softness` | 0.36 | Spread of the two light sources. Zero gives hard shadows. |
+
+The interactive window with `--mode cinematic` uses four samples and zero bounces unless you provide scene or preview options. Stills and movies use the table defaults. Use `--samples`, `--bounces`, `--exposure` and `--denoise` or `--no-denoise` to override individual values. Cinematic samples at the requested resolution. Spatial supersampling and scene MSAA apply to the raster renderers.
+
+### Performance and limits
+
+Rust builds meshes and instance transforms, caches GPU acceleration structures across rigid motion and recoloring, and runs the path tracer, denoiser, overlays and video color conversion. Deformation can require a mesh rebuild. Python still evaluates the scene, prepares molecular data and annotation layouts, and sends frames to PyAV. Video uses a bounded queue of NV12 readbacks. The preview presents a read-back bitmap.
+
+The lights follow the camera. Cinematic samples visibility for partially transparent surfaces and cutaways. Thin geometry, strong highlights and overlapping fades can show noise. The denoiser uses only the current frame, so you can seek directly to any time. The lighting model and display transform differ from Blender's. Use `--mode preview` for fast playback.
+
+Run `python scripts/benchmark_trace.py` from a checkout to time the same heme close-up on each local renderer. Add `--eevee` to include Blender. The script saves one image per renderer and a JSON report under `work/trace-benchmark`. Timings include scene evaluation and RGBA readback after warm-up, and exclude video encoding. Compare the images along with the timings because each renderer performs different work.
+
+## Legacy Native GPU rendering
 
 Coordinate interpolation, backbone curves, ribbons, spheres, lighting, and depth cueing run on the GPU. Rotation and styling reuse geometry buffers and update small parameter buffers.
 
@@ -10,18 +83,18 @@ Residue color and opacity apply across representations. A separate pass draws te
 
 The renderer uses 4× multisample antialiasing (MSAA) to smooth geometry edges. Sphere silhouettes use analytical intersections and receive partial antialiasing. Current rendering limits include shadows, screen-space ambient occlusion, ray tracing, and refractive materials.
 
-Since version 0.14.0, stills and movies up to 1920 × 1080 are also supersampled: the native and Studio renderers draw each frame at twice the width and height and average each 2 × 2 block of pixels in linear light. This smooths edges that MSAA cannot, such as thin loop tubes and callout lines, specular highlights, and the edges of Studio's ambient occlusion. Text, line widths, and effects keep their size because they are defined in 1080p design pixels. Set `ProteinScene(supersampling=1)` or `--supersampling 1` to turn it off, or 3 or 4 for still finer edges at a higher GPU cost; larger outputs default to 1. The interactive preview does not supersample.
+Since version 0.14.0, stills and movies up to 1920 × 1080 are also supersampled: the original Python Native and Studio renderers draw each frame at twice the width and height and average each 2 × 2 block of pixels in linear light. This smooths edges that MSAA cannot, such as thin loop tubes and callout lines, specular highlights, and the edges of Studio's ambient occlusion. Text, line widths, and effects keep their size because they are defined in 1080p design pixels. Set `ProteinScene(supersampling=1)` or `--supersampling 1` to turn it off, or 3 or 4 for still finer edges at a higher GPU cost; larger outputs default to 1. The interactive preview does not supersample.
 
-## Studio GPU rendering
+## Studio looks in Base
 
-Use `renderer="studio"` with a `StudioLook` for four lighting presets, three material
+Use `renderer="base"` with a `StudioLook` for four lighting presets, three material
 presets, smooth helix bands and sheet-arrow cartoons, ambient occlusion, and molecular surfaces. Luminance-based film grain,
 bloom, and warm halation can be selected individually or through a global recipe:
 
 ```python
 from proteinmotion import StudioLook
 
-scene.render("film.mp4", renderer="studio", look=StudioLook(
+scene.render("film.mp4", renderer="base", look=StudioLook(
     lighting="dramatic", material="medium", effects="film",
 ))
 ```
@@ -40,7 +113,7 @@ The scene timeline evaluates positions, representations, colors, and selections.
 
 `camera.set_focus()` sets lens focus. `FocusPull` animates it. The native renderer's `camera.focus()` and `scene.focus()` continue to frame or zoom to a selection. See [EEVEE and lens focus](eevee.md) for code and output.
 
-EEVEE uses 64 samples and 1.5× image dimensions by default. It renders each frame independently with fixed sampling settings. Shadows, camera jitter, and screen-space ray tracing are disabled. Output is downsampled with a Lanczos filter. `camera.depth_cue` distance fog, the background color, cutaways, depth tunnels, and wire glow match the native renderer. `msaa` applies only to the native renderer, and EEVEE uses its own lighting, so materials look brighter and more saturated. EEVEE rounds opacities to 1/48, so a frame never needs more than 48 opacity layers.
+EEVEE uses 64 samples and 1.5× image dimensions by default. It renders each frame independently with fixed sampling settings. Shadows, camera jitter, and screen-space ray tracing are disabled. Output is downsampled with a Lanczos filter. `camera.depth_cue` distance fog, the background color, cutaways, depth tunnels, and wire glow match the native renderer. `msaa` applies to Base and Native, and EEVEE uses its own lighting, so materials look brighter and more saturated. EEVEE rounds opacities to 1/48, so a frame never needs more than 48 opacity layers.
 
 ### EEVEE transparency
 
@@ -60,9 +133,9 @@ Ball-and-stick bonds end at their atom surfaces. This hides the part of each cyl
 
 ## Surfaces and interactions
 
-Native and Studio share VDW, SAS, and approximate SES surface meshes, built on the CPU from voxel fields using distance transforms and marching cubes. Both honor element-specific VDW radii, probe radius, grid resolution, and the voxel allocation limit. The default `update="rebuild"` creates a new mesh when coordinates change. Rotation, color, and opacity changes reuse the mesh. Rebuilding a moving surface can take most of the export time.
+Trace, Native and Studio share VDW, SAS, and approximate SES surface meshes, built on the CPU from voxel fields using distance transforms and marching cubes. All three honor element-specific VDW radii, probe radius, grid resolution, and the voxel allocation limit. The default `update="rebuild"` creates a new mesh when coordinates change. Rotation, color, and opacity changes reuse the mesh. Rebuilding a moving surface can take most of the export time.
 
-The optional `update="deform"` mode moves a reference mesh on the GPU. Use it for small displacements; large changes can fold or tear the mesh. See [surface settings](styling.md).
+The optional `update="deform"` mode moves a reference mesh in Rust for Trace and on the GPU for Native and Studio. Use it for small displacements. Large changes can fold or tear the mesh. See [surface settings](styling.md).
 
 Studio also retains its original artistic GPU density surface through
 `StudioLook(surface_mode="density")`; see [Studio surface modes](studio.md#molecular-surfaces).
@@ -83,27 +156,29 @@ Morphs and state playback interpolate coordinates. They illustrate structural ch
 
 ## Video export
 
-Both renderers encode with PyAV. Automatic encoding prefers VideoToolbox on macOS and H.264 NVENC on Windows/Linux, with a warning and `libx264` fallback if hardware initialization fails. Explicit codecs fail visibly if unavailable. EEVEE reads completed RGBA frames from Blender before encoding. The native renderer uses the transfer path below.
+All renderers encode with PyAV. Automatic encoding prefers VideoToolbox on macOS and H.264 NVENC on Windows/Linux, with a warning and `libx264` fallback if hardware initialization fails. Explicit codecs fail visibly if unavailable. EEVEE reads completed RGBA frames from Blender before encoding. All three Rust modes and the Python raster renderers use the transfer path below.
 
 A GPU compute pass converts each frame to limited-range BT.709 NV12. Three staging buffers overlap rendering and readback. NV12 transfers 1.5 bytes per pixel, compared with 4 for RGBA, reducing transfer size by 62.5%. PyAV passes NV12 to VideoToolbox or NVENC without converting it to planar YUV on the CPU. The path still maps and copies staging buffers; NVENC then uploads the frame. It does not share a zero-copy texture with the renderer.
 
-NVENC uses preset P4, high-quality tuning, variable bitrate and a quality target of 18. `--bitrate` sets its target bitrate (20 Mbit/s by default); this is not a fixed file-size guarantee. H.264 is the automatic codec. Use `--codec hevc_nvenc` or `--codec av1_nvenc` for supported NVIDIA cards, or `--codec libx264` for software H.264. Software CRF and NVENC CQ values are different quality scales. [FFmpeg NVENC options](https://www.ffmpeg.org/doxygen/trunk/nvenc__h264_8c_source.html).
+NVENC uses preset P4, high-quality tuning, variable bitrate and a quality target of 18. `--bitrate` sets its target bitrate (20 Mbit/s by default). The encoder caps the rate at 1.4 times that target with a two-second buffer. File size depends on the scene. H.264 is the automatic codec. Use `--codec hevc_nvenc` or `--codec av1_nvenc` for supported NVIDIA cards, or `--codec libx264` for software H.264. Software CRF and NVENC CQ values are different quality scales. [FFmpeg NVENC options](https://www.ffmpeg.org/doxygen/trunk/nvenc__h264_8c_source.html).
 
 Large scenes can be limited by GPU buffer size, geometry and pixel processing, CPU frame decoding, or encoder speed. See [tests and benchmarks](VALIDATION.md) for measured results and their conditions.
 
 ## Platforms
 
-Rendering and hardware export are tested on Apple silicon Macs and Windows 11 with an NVIDIA RTX 5070 Ti (driver 595.97, wgpu 0.32.0). macOS defaults to Metal. Windows/Linux selection prefers a discrete GPU and then Vulkan; software adapters are excluded. `--gpu-backend` and `--gpu-adapter` override selection, as do `PROTEINMOTION_GPU_BACKEND` and `PROTEINMOTION_GPU_ADAPTER`. The existing wgpu environment selectors remain supported.
+The Rust engine and hardware export were tested on an Apple M3 Max and an NVIDIA TITAN RTX on Linux. Earlier renderer tests also cover Windows 11 with an NVIDIA RTX 5070 Ti (driver 595.97, wgpu 0.32.0). macOS defaults to Metal. Windows/Linux selection prefers a discrete GPU and then Vulkan; software adapters are excluded. `--gpu-backend` and `--gpu-adapter` override selection, as do `PROTEINMOTION_GPU_BACKEND` and `PROTEINMOTION_GPU_ADAPTER`. The existing wgpu environment selectors remain supported.
 
 Detection happens when a renderer and video writer are created, including direct calls to `scene.render()` from Python. No platform flags are needed for normal use. Exports with progress enabled print the detected platform and selected backend/encoder. The returned render report includes `platform`, `adapter` and `codec`; `progress=False` suppresses console output.
 
-Vulkan passes the Windows rendering tests. DirectX 12 produced device-loss errors during transparency passes on this setup and is exposed for diagnosis, not recommended for production exports. Linux, other Windows GPUs, and interactive preview have not been validated in this Windows run. See [validation results](VALIDATION.md).
+Vulkan passes the Windows rendering tests. DirectX 12 produced device-loss errors during transparency passes on this setup and is exposed for diagnosis, not recommended for production exports. The Linux run covers headless export on Vulkan. See [validation results](VALIDATION.md).
 
 ProteinMotion exports images and videos as a standalone package. Use the exported files when composing a larger Manim scene or editing a video.
 
 ## Structure provenance
 
 The package uses the MIT license. Manim animation timing and bundled Source Sans 3 fonts retain their upstream [licenses and attribution](https://github.com/pdpppd/proteinmotion/blob/main/THIRD_PARTY.md).
+
+The film gallery uses [1CJK](https://www.rcsb.org/structure/1CJK) for the adenylyl cyclase tour, [4HHB](https://www.rcsb.org/structure/4HHB) for the heme close-up and [2DRI](https://www.rcsb.org/structure/2DRI) for the ribose cutaway. The cyclase scene shows a bound ATP analogue and keeps all coordinates fixed.
 
 The example data include RCSB mmCIF files for [1UBQ](https://www.rcsb.org/structure/1UBQ) (ubiquitin), [1CLL](https://www.rcsb.org/structure/1CLL) and [1CFC](https://www.rcsb.org/structure/1CFC) (calmodulin), [1NCX](https://www.rcsb.org/structure/1NCX) (troponin C), [1AON](https://www.rcsb.org/structure/1AON) (GroEL/GroES), and [2K39](https://www.rcsb.org/structure/2K39) (ubiquitin NMR ensemble).
 

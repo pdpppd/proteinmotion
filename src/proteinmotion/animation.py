@@ -291,7 +291,7 @@ class Focus(Animation):
 
 
 class FocusPull(Animation):
-    """Ease EEVEE lens focus to a protein, region or world point without reframing."""
+    """Ease Trace or EEVEE lens focus to a protein, region or world point without reframing."""
 
     channels = frozenset({"lens"})
     late = True

@@ -284,6 +284,10 @@ class Distance(Annotation):
         return [self._ruler]
 
     def layout(self, camera, width, height):
+        # An unlabelled 3D ruler has no screen-space parts. Its endpoints
+        # were already projected by _geometry_objects.
+        if self.mode == "3d" and not self.show_distance:
+            return AnnotationLayout([], [])
         result = self._evaluate(camera, width, height)
         if result is None:
             return AnnotationLayout([], [])

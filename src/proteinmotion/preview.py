@@ -1,8 +1,8 @@
-"""Native interactive preview: GPU texture → swapchain, without CPU readback.
+"""Interactive playback defaults to the fast Preview mode.
 
 ``ProteinScene.preview()`` calls ``preview`` here. It opens a GLFW window (rendercanvas), and
-on every redraw seeks the scene, draws the frame with a native or Studio ``Renderer`` into its
-offscreen texture, and copies that texture to the window with a one-triangle blit pass.
+on every redraw seeks the scene. The Rust modes present a bitmap from the GPU.
+Legacy Native copies an offscreen texture to the window with a one-triangle blit pass.
 ``PreviewControls`` turns mouse and keyboard events into playback time and camera offsets.
 """
 
@@ -81,20 +81,29 @@ class PreviewControls:
             self.time = (self.time + delta) % self.duration
 
 
-def preview(scene, *, close_after=None, renderer=None, look=None):
+def preview_size(width, height):
+    """Fit inside a 640-pixel long edge without upscaling. Use even video dimensions."""
+    factor = min(1, 640 / max(width, height))
+    return tuple(max(2, 2 * round(x * factor / 2)) for x in (width, height))
+
+
+def preview(scene, *, close_after=None, renderer=None, look=None, trace=None):
     """Open an interactive window that plays ``scene`` on the GPU.
 
-    ``renderer`` is "native" or "studio" (the scene's setting when None), and ``look`` a
-    StudioLook for the studio renderer. ``close_after`` closes the window after that many
+    Choose "preview" (default), "base" or "cinematic" independently of the export mode.
+    Pass TraceOptions via ``trace`` or StudioLook via ``look``. ``close_after`` closes the window after that many
     seconds. See ``PreviewControls`` for the mouse and keyboard controls.
     """
+    if renderer is None:
+        renderer = "cinematic" if trace is not None else "base" if look is not None else "preview"
     backend, look, _ = scene._render_settings(renderer, look, None)
-    if backend not in ("native", "studio"):
+    trace = scene._trace_options(backend, trace)
+    if backend not in ("preview", "base", "cinematic", "native", "studio"):
         raise ValueError(
-            "Interactive preview supports renderer='native' or 'studio'; use render_frame for EEVEE"
+            "Interactive preview supports preview, base and cinematic; use render_frame for EEVEE"
         )
-    if look is not None and backend != "studio":
-        raise ValueError("StudioLook settings require renderer='studio'")
+    if look is not None and backend not in ("base", "studio"):
+        raise ValueError("StudioLook settings require renderer='base'")
     try:
         from rendercanvas.glfw import RenderCanvas, loop
     except ImportError as exc:
@@ -108,20 +117,26 @@ def preview(scene, *, close_after=None, renderer=None, look=None):
         update_mode="continuous",
         max_fps=60,
     )
-    options = {}
-    if backend == "studio":
-        from .studio import StudioRenderer as Renderer
+    bitmap = backend != "native"
+    if bitmap:
+        from .trace import RustRenderer, TraceOptions
 
-        options["look"] = look
-    # The renderer draws at the scene's size; the blit scales its image to the window.
-    renderer = Renderer(scene.width, scene.height, msaa=scene.msaa, **options)
-    context = canvas.get_wgpu_context()
-    fmt = context.get_preferred_format(renderer.adapter)
-    # The offscreen texture contains display-referred colors, so avoid a second sRGB encoding.
-    if fmt.endswith("-srgb"):
-        fmt = fmt[:-5]
-    context.configure(device=renderer.device, format=fmt)
-    pipeline, group = _blit_pipeline(renderer, fmt)
+        if backend == "preview":
+            renderer = RustRenderer(*preview_size(scene.width, scene.height), mode="preview")
+        else:
+            if backend == "cinematic" and trace is None:
+                trace = TraceOptions(samples=4, bounces=0)
+            renderer = scene._gpu_renderer(backend, look, trace, "rgba")
+        context = canvas.get_bitmap_context()
+    else:
+        renderer = Renderer(scene.width, scene.height, msaa=scene.msaa)
+        context = canvas.get_wgpu_context()
+        fmt = context.get_preferred_format(renderer.adapter)
+        # The offscreen texture contains display-referred colors, so avoid a second sRGB encoding.
+        if fmt.endswith("-srgb"):
+            fmt = fmt[:-5]
+        context.configure(device=renderer.device, format=fmt)
+        pipeline, group = _blit_pipeline(renderer, fmt)
     controls = PreviewControls(scene.duration)
     born = last = time.perf_counter()
     errors = []
@@ -142,8 +157,11 @@ def preview(scene, *, close_after=None, renderer=None, look=None):
             scene.camera.orbit(controls.theta, controls.phi).zoom(controls.zoom)
             if hasattr(renderer, "set_time"):
                 renderer.set_time(controls.time)
-            renderer.draw(proteins, scene.camera, scene.background)
-            _blit(renderer, context, pipeline, group)
+            if bitmap:
+                context.set_bitmap(renderer.render(proteins, scene.camera, scene.background))
+            else:
+                renderer.draw(proteins, scene.camera, scene.background)
+                _blit(renderer, context, pipeline, group)
         except Exception as exc:
             errors.append(exc)
             canvas.close()
@@ -155,7 +173,8 @@ def preview(scene, *, close_after=None, renderer=None, look=None):
     try:
         loop.run()
     finally:
-        context.unconfigure()
+        if not bitmap:
+            context.unconfigure()
         renderer.close()
         canvas.close()
     if errors:

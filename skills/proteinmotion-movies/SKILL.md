@@ -33,7 +33,7 @@ Compose a normal `ProteinScene.construct()` with `add`, `play`, and `wait`. Ordi
 
 Use `protein.select(residue_range=(23, 34))` for an inclusive range, `~region` for its complement, and `a | b` or `a & b` for selection unions or intersections. Fluent chains can combine style changes: `region.animate.set_color("#ffc46b").show_atoms()`. `SetOpacity(protein, value)` changes the global object multiplier; use `SetOpacity(protein, value, scope="residues")` to reset all local opacity multipliers. `Representation(protein, "surface", kind="vdw", grid_spacing=0.6)` configures the representation at the transition.
 
-Store `renderer = "studio"` and `look = StudioLook(lighting="soft", material="medium", effects="clean")` on the scene class to share settings between preview, stills, and video. Studio also supports the `studio`, `dramatic`, and `flat` lighting presets, `rough` and `glossy` materials, and `subtle`, `film`, or `dreamy` effect recipes. The native renderer remains available. See the [Studio guide](https://pdpppd.github.io/proteinmotion/docs/studio/) for individual grain, bloom, halation, and geometry controls.
+For builds with Rust rendering modes, store `renderer = "base"` (older releases use `"studio"`) and `look = StudioLook(lighting="soft", material="medium", effects="clean")` on the scene class to share settings between preview, stills, and video. Studio also supports the `studio`, `dramatic`, and `flat` lighting presets, `rough` and `glossy` materials, and `subtle`, `film`, or `dreamy` effect recipes. The native renderer remains available. See the [Studio guide](https://pdpppd.github.io/proteinmotion/docs/studio/) for individual grain, bloom, halation, and geometry controls.
 
 For an explanatory tour, prefer a continuous model and eased focus/representation transitions when they suit the user's storyboard. Leave enough time to read callouts. If the user wants cuts or a montage, follow that direction. Render at 60 fps for smooth final motion unless the user specifies otherwise.
 
@@ -49,7 +49,9 @@ Read only the relevant supporting reference:
 
 ## Render and check
 
-For the generated starter, the class name is `ProteinMovie`:
+On builds with `proteinmotion inspect`, use `proteinmotion inspect movie/film.py ProteinMovie -o movie/review.png` for a fast six-frame contact sheet and JSON manifest. Use `--times 0 2 5` for specific seconds. Render a draft with `--mode preview` to check pacing. Base is the default export mode. Choose `--mode cinematic` on a ray-query GPU to check depth of field or render the final film. Preview simplifies surfaces and lighting.
+
+The generated starter uses the class `ProteinMovie`.
 
 ```bash
 proteinmotion still movie/film.py ProteinMovie --time 5 \
@@ -68,7 +70,7 @@ For API details beyond these references, use the [official documentation](https:
 
 ## Optional EEVEE depth of field
 
-Use `--renderer eevee` for lens depth of field. Blender 4.5+ must be installed separately; EEVEE is included. Find it with `proteinmotion doctor`, set `PROTEINMOTION_BLENDER`, or pass `--blender /path/to/blender`. macOS uses Metal. The native renderer remains the default for fast previews and large trajectories.
+Use `--renderer eevee` for lens depth of field. Blender 4.5+ must be installed separately; EEVEE is included. Find it with `proteinmotion doctor`, set `PROTEINMOTION_BLENDER`, or pass `--blender /path/to/blender`. macOS uses Metal. Use Preview for quick checks on builds that support it.
 
 Before the first play/wait, call `self.camera.set_focus(protein, chain="A", residues=(10, 20), atoms="CA", fstop=5.6)` with an actual selection from the input. This sets a focus plane through the mean selected position without moving the camera. Use `FocusPull(self.camera, region, fstop=4)` inside `play()` for an eased change; it can run alongside orbit or zoom. Targets follow motion by default. `camera.set_focus(None)` disables DOF.
 

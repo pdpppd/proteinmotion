@@ -1,6 +1,11 @@
 {
   "categories": [
     {
+      "id": "featured",
+      "title": "Featured scenes",
+      "description": "Six short films with matching Preview, Base and Cinematic renders. Switch modes at any point in a shot."
+    },
+    {
       "id": "basics",
       "title": "Scenes & camera",
       "description": "Representations, camera moves, transforms, timing, and large assemblies."
@@ -48,13 +53,125 @@
   ],
   "examples": [
     {
+      "id": "cyclase",
+      "category": "featured",
+      "file": "cyclase.py",
+      "scene": "Cyclase",
+      "title": "Inside adenylyl cyclase",
+      "summary": "Follow the camera through a cutaway into the catalytic pocket. Callouts track the ATP analogue and a ruler measures the gap between two metal ions.",
+      "tags": [
+        "cutaway",
+        "callouts",
+        "Distance",
+        "surface",
+        "depth of field",
+        "ATP",
+        "cAMP"
+      ],
+      "pdb": "1CJK",
+      "poster": 10.7,
+      "compare": true
+    },
+    {
+      "id": "heme",
+      "category": "featured",
+      "file": "../trace_heme.py",
+      "scene": "HemeFocus",
+      "title": "Iron in focus",
+      "summary": "Move from the surrounding helices to the iron at the center of a heme group in hemoglobin.",
+      "tags": [
+        "lens",
+        "FocusPull",
+        "depth of field",
+        "heme",
+        "iron"
+      ],
+      "pdb": "4HHB",
+      "poster": 4.1,
+      "compare": true
+    },
+    {
+      "id": "duplex",
+      "category": "featured",
+      "file": "duplex.py",
+      "scene": "Duplex",
+      "title": "Along the double helix",
+      "summary": "Glide past twelve base pairs of B-DNA. The colored rings follow the orientation of each base in the crystal.",
+      "tags": [
+        "DNA",
+        "rings",
+        "nucleic acid",
+        "orbit"
+      ],
+      "pdb": "1BNA",
+      "poster": 2.1,
+      "compare": true
+    },
+    {
+      "id": "aperture",
+      "category": "featured",
+      "file": "aperture.py",
+      "scene": "Aperture",
+      "title": "Beneath the surface",
+      "summary": "Open a window through the solvent-excluded surface of a ribose-binding protein. The camera moves in while the structure stays fixed.",
+      "tags": [
+        "surface",
+        "Reveal",
+        "cutaway",
+        "ligand",
+        "FocusPull"
+      ],
+      "pdb": "2DRI",
+      "poster": 5.2,
+      "compare": true
+    },
+    {
+      "id": "hinge",
+      "category": "featured",
+      "file": "hinge.py",
+      "scene": "Hinge",
+      "title": "A kinase closes",
+      "summary": "Watch the gold lid and teal domain of adenylate kinase close around Ap5A. A morph interpolates between two crystal structures.",
+      "tags": [
+        "StructureMorph",
+        "domain motion",
+        "interpolation"
+      ],
+      "pdb": "4AKE · 1AKE",
+      "poster": 5.4,
+      "compare": true
+    },
+    {
+      "id": "calcium",
+      "category": "featured",
+      "file": "calcium.py",
+      "scene": "Calcium",
+      "title": "A calcium pocket",
+      "summary": "See which side chains surround the first calcium ion in calmodulin. The scene selects residues within 3 Å of the ion.",
+      "tags": [
+        "calmodulin",
+        "ShowSideChains",
+        "EF-hand",
+        "ions"
+      ],
+      "pdb": "1CLL",
+      "poster": 4.25,
+      "compare": true
+    },
+    {
       "id": "representations",
       "category": "basics",
       "file": "representations.py",
       "scene": "Representations",
       "title": "Representations",
       "summary": "Blend one protein through cartoon, ribbon, ball-and-stick, and solvent-excluded surface views.",
-      "tags": ["Representation", "cartoon", "ribbon", "ball_and_stick", "surface"],
+      "tags": [
+        "Representation",
+        "cartoon",
+        "ribbon",
+        "ball_and_stick",
+        "surface"
+      ],
       "pdb": "1UBQ",
       "poster": 5.2
     },
@@ -65,7 +182,11 @@
       "scene": "CameraMoves",
       "title": "Camera moves",
       "summary": "Orbit and zoom the camera, ease it onto the helix, and return to the whole protein.",
-      "tags": ["camera.animate.orbit", "zoom", "focus"],
+      "tags": [
+        "camera.animate.orbit",
+        "zoom",
+        "focus"
+      ],
       "pdb": "1UBQ",
       "poster": 6.5
     },
@@ -76,7 +197,13 @@
       "scene": "Transforms",
       "title": "Fades and transforms",
       "summary": "Fade proteins in and out, rotate them about any axis, and shift or scale them in the scene.",
-      "tags": ["FadeIn", "FadeOut", "Rotate", "shift", "scale"],
+      "tags": [
+        "FadeIn",
+        "FadeOut",
+        "Rotate",
+        "shift",
+        "scale"
+      ],
       "pdb": "1UBQ · 1PGA",
       "poster": 8
     },
@@ -87,7 +214,11 @@
       "scene": "IndependentTiming",
       "title": "Independent timing",
       "summary": "Give concurrent actions their own durations and delays inside one play() call.",
-      "tags": ["during", "MolecularStyle", "selection algebra"],
+      "tags": [
+        "during",
+        "MolecularStyle",
+        "selection algebra"
+      ],
       "pdb": "1UBQ",
       "poster": 4.8
     },
@@ -98,7 +229,11 @@
       "scene": "LargeAssembly",
       "title": "Large assemblies",
       "summary": "Render all 21 chains of GroEL–GroES, ghost all but one subunit, and look down the barrel.",
-      "tags": ["chain colors", "SetOpacity", "8,000 residues"],
+      "tags": [
+        "chain colors",
+        "SetOpacity",
+        "8,000 residues"
+      ],
       "pdb": "1AON",
       "poster": 5.5
     },
@@ -109,7 +244,13 @@
       "scene": "ColorSchemes",
       "title": "Color schemes",
       "summary": "Blend a tetramer between secondary-structure, rainbow, chain, and hydropathy palettes.",
-      "tags": ["color", "secondary", "rainbow", "chain", "hydropathy"],
+      "tags": [
+        "color",
+        "secondary",
+        "rainbow",
+        "chain",
+        "hydropathy"
+      ],
       "pdb": "4HHB",
       "poster": 5.6
     },
@@ -120,7 +261,10 @@
       "scene": "ResidueColors",
       "title": "Residue colors",
       "summary": "Tint selected residues one after another, then restore the original palette.",
-      "tags": ["Colorize", "residue_delay"],
+      "tags": [
+        "Colorize",
+        "residue_delay"
+      ],
       "pdb": "1UBQ",
       "poster": 5
     },
@@ -131,7 +275,11 @@
       "scene": "Opacity",
       "title": "Transparency",
       "summary": "Ghost everything except the β sheet, grow its side chains, then fade the whole protein.",
-      "tags": ["SetOpacity", "~region", "ShowSideChains"],
+      "tags": [
+        "SetOpacity",
+        "~region",
+        "ShowSideChains"
+      ],
       "pdb": "1UBQ",
       "poster": 4.6
     },
@@ -142,7 +290,13 @@
       "scene": "SurfaceKinds",
       "title": "Molecular surfaces",
       "summary": "Van der Waals, solvent-accessible, and solvent-excluded surfaces side by side, then colored by hydropathy.",
-      "tags": ["surface", "vdw", "sas", "ses", "hydropathy"],
+      "tags": [
+        "surface",
+        "vdw",
+        "sas",
+        "ses",
+        "hydropathy"
+      ],
       "pdb": "1UBQ",
       "poster": 5
     },
@@ -150,10 +304,18 @@
       "id": "lighting",
       "category": "style",
       "file": "lighting.py",
-      "scene": ["StudioLighting", "SoftLighting", "DramaticLighting", "FlatLighting"],
+      "scene": [
+        "StudioLighting",
+        "SoftLighting",
+        "DramaticLighting",
+        "FlatLighting"
+      ],
       "title": "Lighting presets",
-      "summary": "The studio, soft, dramatic, and flat Studio lighting presets on the same surface.",
-      "tags": ["StudioLook", "lighting"],
+      "summary": "The studio, soft, dramatic, and flat lighting presets on the same surface.",
+      "tags": [
+        "StudioLook",
+        "lighting"
+      ],
       "pdb": "2DRI",
       "poster": 3
     },
@@ -161,10 +323,22 @@
       "id": "materials",
       "category": "style",
       "file": "materials.py",
-      "scene": ["RoughMaterial", "MediumMaterial", "GlossyMaterial", "FilmEffects"],
+      "scene": [
+        "RoughMaterial",
+        "MediumMaterial",
+        "GlossyMaterial",
+        "FilmEffects"
+      ],
       "title": "Materials and film effects",
       "summary": "Rough, medium, and glossy materials, and the film recipe with grain, bloom, and halation.",
-      "tags": ["StudioLook", "material", "effects", "grain", "bloom", "halation"],
+      "tags": [
+        "StudioLook",
+        "material",
+        "effects",
+        "grain",
+        "bloom",
+        "halation"
+      ],
       "pdb": "2DRI",
       "poster": 3
     },
@@ -175,7 +349,12 @@
       "scene": "Highlights",
       "title": "Region highlights",
       "summary": "Mark a helix with a translucent sphere, a wire box, and an atom halo.",
-      "tags": ["highlight", "sphere", "box", "atoms"],
+      "tags": [
+        "highlight",
+        "sphere",
+        "box",
+        "atoms"
+      ],
       "pdb": "1UBQ",
       "poster": 4.1
     },
@@ -186,7 +365,11 @@
       "scene": "Callouts",
       "title": "Callouts and residue labels",
       "summary": "Point to the helix with a callout, then label the Leu8–Ile44–Val70 hydrophobic patch.",
-      "tags": ["callout", "label_residues", "Write"],
+      "tags": [
+        "callout",
+        "label_residues",
+        "Write"
+      ],
       "pdb": "1UBQ",
       "poster": 7.6
     },
@@ -197,7 +380,13 @@
       "scene": "TextAnimation",
       "title": "Text",
       "summary": "Write glyph outlines, stack captions, move text, and change a string in place.",
-      "tags": ["Text", "TextGroup", "Write", "Unwrite", "set_text"],
+      "tags": [
+        "Text",
+        "TextGroup",
+        "Write",
+        "Unwrite",
+        "set_text"
+      ],
       "pdb": "1UBQ",
       "poster": 5.8
     },
@@ -208,7 +397,11 @@
       "scene": "DistanceRuler",
       "title": "Distance rulers",
       "summary": "A ruler that follows an NMR ensemble, with a trace of the same distance across the models.",
-      "tags": ["Distance", "plot", "PlayTrajectory"],
+      "tags": [
+        "Distance",
+        "plot",
+        "PlayTrajectory"
+      ],
       "pdb": "2K39",
       "poster": 5
     },
@@ -219,7 +412,11 @@
       "scene": "CalciumSites",
       "title": "Ions and ligands",
       "summary": "Calcium ions drawn on the cartoon, and the side chains within 3 Å of them.",
-      "tags": ["select(ions=True)", "within", "ShowSideChains"],
+      "tags": [
+        "select(ions=True)",
+        "within",
+        "ShowSideChains"
+      ],
       "pdb": "1CLL",
       "poster": 6.5
     },
@@ -230,7 +427,13 @@
       "scene": "BindingPocket",
       "title": "Binding pocket",
       "summary": "Fade the fold, grow the side chains within 4 Å of a bound ribose, and label key residues.",
-      "tags": ["within", "SetOpacity", "ShowSideChains", "label_residues", "clearest_view"],
+      "tags": [
+        "within",
+        "SetOpacity",
+        "ShowSideChains",
+        "label_residues",
+        "clearest_view"
+      ],
       "pdb": "2DRI",
       "poster": 6.5
     },
@@ -241,7 +444,10 @@
       "scene": "SideChains",
       "title": "Side chains",
       "summary": "Grow every side chain from its Cα, N to C terminus, then remove them in reverse.",
-      "tags": ["ShowSideChains", "HideSideChains"],
+      "tags": [
+        "ShowSideChains",
+        "HideSideChains"
+      ],
       "pdb": "1UBQ",
       "poster": 5
     },
@@ -252,7 +458,10 @@
       "scene": "HelixHydrogenBonds",
       "title": "Hydrogen bonds",
       "summary": "The i → i+4 backbone hydrogen bonds of an α helix, detected from the coordinates.",
-      "tags": ["HydrogenBonds", "highlight"],
+      "tags": [
+        "HydrogenBonds",
+        "highlight"
+      ],
       "pdb": "1UBQ",
       "poster": 4.5
     },
@@ -263,7 +472,11 @@
       "scene": "ChargePairs",
       "title": "Charge interactions",
       "summary": "Screened Coulomb estimates between charged side chains: attractive pairs in blue, repulsive in red.",
-      "tags": ["Electrostatics", "highlight", "formal charges"],
+      "tags": [
+        "Electrostatics",
+        "highlight",
+        "formal charges"
+      ],
       "pdb": "1UBQ",
       "poster": 5.5
     },
@@ -274,7 +487,11 @@
       "scene": "Cutaway",
       "title": "Cutaways",
       "summary": "Cut a window through the surface onto a buried ribose; the window follows the camera.",
-      "tags": ["Reveal", "Conceal", "Focus"],
+      "tags": [
+        "Reveal",
+        "Conceal",
+        "Focus"
+      ],
       "pdb": "2DRI",
       "poster": 4.5
     },
@@ -285,7 +502,11 @@
       "scene": "DepthTunnel",
       "title": "Depth tunnels",
       "summary": "A tunnel with a ring every 5 Å shows how far a ligand lies below the surface.",
-      "tags": ["Reveal", "shape=\"tunnel\"", "cutaway_geometry"],
+      "tags": [
+        "Reveal",
+        "shape=\"tunnel\"",
+        "cutaway_geometry"
+      ],
       "pdb": "2DRI",
       "poster": 5
     },
@@ -296,7 +517,10 @@
       "scene": "Threading",
       "title": "Threading",
       "summary": "Thread the actual cartoon geometry into view with eased motion, then reverse it.",
-      "tags": ["Thread", "Unthread"],
+      "tags": [
+        "Thread",
+        "Unthread"
+      ],
       "pdb": "2DRI",
       "poster": 6
     },
@@ -307,7 +531,11 @@
       "scene": "ThreadWire",
       "title": "Wire threading",
       "summary": "Glowing wires trace the four chains of hemoglobin, then the cartoon fades in.",
-      "tags": ["Thread", "mode=\"wire\"", "stagger"],
+      "tags": [
+        "Thread",
+        "mode=\"wire\"",
+        "stagger"
+      ],
       "pdb": "4HHB",
       "poster": 4
     },
@@ -318,7 +546,12 @@
       "scene": "BFactors",
       "title": "B factors",
       "summary": "Color the cartoon by Cα B factor and widen it where the crystal structure is most mobile.",
-      "tags": ["ResidueValues", "ColorByProperty", "ColorLegend", "thickness"],
+      "tags": [
+        "ResidueValues",
+        "ColorByProperty",
+        "ColorLegend",
+        "thickness"
+      ],
       "pdb": "1UBQ",
       "poster": 4
     },
@@ -329,7 +562,11 @@
       "scene": "AlphaFoldConfidence",
       "title": "AlphaFold confidence",
       "summary": "Color a predicted model by pLDDT beside its predicted aligned error heatmap.",
-      "tags": ["plddt", "Heatmap.pae", "ColorLegend"],
+      "tags": [
+        "plddt",
+        "Heatmap.pae",
+        "ColorLegend"
+      ],
       "pdb": "AF-P0DP23-F1",
       "poster": 3
     },
@@ -340,7 +577,11 @@
       "scene": "Conservation",
       "title": "Hydropathy and conservation",
       "summary": "Paint the surface by hydropathy, then by conservation across a Pfam family alignment.",
-      "tags": ["hydropathy", "conservation", "ColorByProperty"],
+      "tags": [
+        "hydropathy",
+        "conservation",
+        "ColorByProperty"
+      ],
       "pdb": "1UBQ · PF00240",
       "poster": 7.5
     },
@@ -351,7 +592,12 @@
       "scene": "SynchronizedPlots",
       "title": "Synchronized plots",
       "summary": "A live contact map, distance trace, and sequence track that follow an NMR ensemble.",
-      "tags": ["ContactMap", "TimeSeriesPlot", "SequenceTrack", "rmsf"],
+      "tags": [
+        "ContactMap",
+        "TimeSeriesPlot",
+        "SequenceTrack",
+        "rmsf"
+      ],
       "pdb": "2K39",
       "poster": 5
     },
@@ -362,7 +608,12 @@
       "scene": "DensityMaps",
       "title": "Density maps",
       "summary": "An electron-density contour at two σ levels and a density slice moving through a helix.",
-      "tags": ["DensityMap", "isosurface", "slice", "set_level"],
+      "tags": [
+        "DensityMap",
+        "isosurface",
+        "slice",
+        "set_level"
+      ],
       "pdb": "1UBQ",
       "poster": 7
     },
@@ -373,7 +624,10 @@
       "scene": "NMREnsemble",
       "title": "NMR ensembles",
       "summary": "Play through deposited NMR models as a cartoon, then with every atom.",
-      "tags": ["PlayTrajectory", "trajectory.aligned"],
+      "tags": [
+        "PlayTrajectory",
+        "trajectory.aligned"
+      ],
       "pdb": "2K39",
       "poster": 8
     },
@@ -384,7 +638,11 @@
       "scene": "AdenylateKinase",
       "title": "Domain closure",
       "summary": "Adenylate kinase closes around its inhibitor in a morph between two crystal structures.",
-      "tags": ["StructureMorph", "domain_motion", "look_along"],
+      "tags": [
+        "StructureMorph",
+        "domain_motion",
+        "look_along"
+      ],
       "pdb": "4AKE → 1AKE",
       "poster": 6.5
     },
@@ -395,7 +653,11 @@
       "scene": "HemoglobinMorph",
       "title": "Quaternary change",
       "summary": "Hemoglobin goes from T to R as one αβ dimer turns against the other.",
-      "tags": ["StructureMorph", "assembly", "domain_motion"],
+      "tags": [
+        "StructureMorph",
+        "assembly",
+        "domain_motion"
+      ],
       "pdb": "2DN2 → 2DN1",
       "poster": 6.5
     },
@@ -406,7 +668,10 @@
       "scene": "ContactMorph",
       "title": "Contact-guided morph",
       "summary": "Morph calmodulin into troponin C through 114 residues matched by their contact maps.",
-      "tags": ["BackboneMorph", "ContactMatch"],
+      "tags": [
+        "BackboneMorph",
+        "ContactMatch"
+      ],
       "pdb": "1CLL → 1NCX",
       "poster": 5
     },
@@ -417,7 +682,10 @@
       "scene": "Deformation",
       "title": "Deformations",
       "summary": "Twist the coordinates with any Python function, then morph back to the saved structure.",
-      "tags": ["Deform", "Morph"],
+      "tags": [
+        "Deform",
+        "Morph"
+      ],
       "pdb": "1UBQ",
       "poster": 3.5
     },
@@ -428,7 +696,12 @@
       "scene": "TorsionMarkers",
       "title": "Torsion angles",
       "summary": "Turn φ and then ψ of one residue, with arcs on the bonds and its point on a Ramachandran plot.",
-      "tags": ["SetTorsions", "torsion_marker", "RamachandranPlot", "Protein.build"],
+      "tags": [
+        "SetTorsions",
+        "torsion_marker",
+        "RamachandranPlot",
+        "Protein.build"
+      ],
       "pdb": "Built peptide",
       "poster": 6.5
     },
@@ -439,7 +712,12 @@
       "scene": "HelixWinding",
       "title": "Strand to helix",
       "summary": "Wind a peptide from a β strand into an α helix while the cartoon follows DSSP.",
-      "tags": ["SetTorsions", "stagger", "RamachandranPlot", "DSSP"],
+      "tags": [
+        "SetTorsions",
+        "stagger",
+        "RamachandranPlot",
+        "DSSP"
+      ],
       "pdb": "Built peptide",
       "poster": 7.5
     },
@@ -450,7 +728,11 @@
       "scene": "Rotamers",
       "title": "Side-chain rotamers",
       "summary": "Spin χ1 and χ2 of three hydrophobic side chains through full turns.",
-      "tags": ["RotateTorsions", "chi1", "torsion_marker"],
+      "tags": [
+        "RotateTorsions",
+        "chi1",
+        "torsion_marker"
+      ],
       "pdb": "1UBQ",
       "poster": 4
     },
@@ -461,7 +743,10 @@
       "scene": "DNABases",
       "title": "DNA base styles",
       "summary": "Blend a double helix between base slabs, filled rings, sticks, and ladder rods.",
-      "tags": ["NucleicAcid", "BaseStyle"],
+      "tags": [
+        "NucleicAcid",
+        "BaseStyle"
+      ],
       "pdb": "1BNA",
       "poster": 3.5
     },
@@ -472,7 +757,12 @@
       "scene": "TransferRNA",
       "title": "Transfer RNA",
       "summary": "Highlight the anticodon loop of tRNA-Phe, change the base style, and show its surface.",
-      "tags": ["NucleicAcid", "callout", "Colorize", "surface"],
+      "tags": [
+        "NucleicAcid",
+        "callout",
+        "Colorize",
+        "surface"
+      ],
       "pdb": "1EHZ",
       "poster": 4
     }

@@ -48,6 +48,9 @@
     "Scene",
     "Protein",
     "Trajectory",
+    "RustRenderer",
+    "TraceOptions",
+    "TraceRenderer",
     "Rotate",
     "Morph",
     "Deform",
@@ -233,6 +236,12 @@
       "title": "Structure morphs",
       "description": "Match two experimental structures of one protein, morph between them, and measure domain motions.",
       "guide": "morphing"
+    },
+    {
+      "id": "trace",
+      "title": "Rust GPU rendering",
+      "description": "Render Preview, Base and Cinematic frames on Metal or Vulkan.",
+      "guide": "rendering"
     }
   ],
   "symbols": [
@@ -243,9 +252,9 @@
       "kind": "class",
       "href": "/reference/scene/ProteinScene/",
       "description": "Define a protein animation as a sequence of play() and wait() calls.",
-      "notes": "Subclass and implement construct(). Direct setters are recorded at the current authoring time. Use play() to interpolate. Define renderer and look on the scene class or constructor so CLI, preview, stills and movies agree.",
+      "notes": "Subclass and implement construct(). Direct setters are recorded at the current authoring time. Use play() to interpolate. Define renderer and its options on the scene class or constructor for stills and movies. Interactive preview and inspection default to Preview.",
       "import_path": "proteinmotion",
-      "signature": "ProteinScene(\n    *,\n    width=1920,\n    height=1080,\n    fps=30,\n    background='#0b1220',\n    msaa=4,\n    supersampling=None,\n    renderer=None,\n    look=None,\n    eevee=None,\n)",
+      "signature": "ProteinScene(\n    *,\n    width=1920,\n    height=1080,\n    fps=30,\n    background='#0b1220',\n    msaa=4,\n    supersampling=None,\n    renderer=None,\n    trace=None,\n    look=None,\n    eevee=None,\n)",
       "parameters": [
         {
           "name": "width",
@@ -293,7 +302,7 @@
           "annotation": false,
           "default": "None",
           "kind": "keyword only",
-          "description": "Native and Studio renderers draw each frame at this multiple of the width and height (1, 2, 3, or 4) and average down in linear light. None uses 2 for outputs up to 1920 × 1080 and 1 for larger ones; EEVEE uses EEVEEOptions.supersampling instead."
+          "description": "Base draws at this multiple of the width and height (1, 2, 3 or 4) and averages down. None uses 1. Cinematic uses TraceOptions.samples."
         },
         {
           "name": "renderer",
@@ -301,7 +310,15 @@
           "annotation": false,
           "default": "None",
           "kind": "keyword only",
-          "description": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+          "description": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode."
+        },
+        {
+          "name": "trace",
+          "type": "",
+          "annotation": false,
+          "default": "None",
+          "kind": "keyword only",
+          "description": "TraceOptions for the Rust path tracer. None inherits the scene settings."
         },
         {
           "name": "look",
@@ -309,7 +326,7 @@
           "annotation": false,
           "default": "None",
           "kind": "keyword only",
-          "description": "StudioLook for the Studio renderer. None inherits the scene look."
+          "description": "StudioLook for Base lighting, materials and effects. None inherits the scene look."
         },
         {
           "name": "eevee",
@@ -345,7 +362,7 @@
           "returns": "None",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 117
+          "line": 120
         },
         {
           "name": "add",
@@ -366,7 +383,7 @@
           "returns": "",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 120
+          "line": 123
         },
         {
           "name": "play",
@@ -411,7 +428,7 @@
           "returns": "The scene.",
           "notes": "Animations that write the same object property concurrently raise ValueError. Create a new animation object for each play() call.",
           "source": "src/proteinmotion/scene.py",
-          "line": 132
+          "line": 135
         },
         {
           "name": "focus",
@@ -473,7 +490,7 @@
           "returns": "The scene.",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 206
+          "line": 209
         },
         {
           "name": "wait",
@@ -495,7 +512,7 @@
           "returns": "The scene.",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 225
+          "line": 228
         },
         {
           "name": "build",
@@ -508,7 +525,7 @@
           "returns": "The scene.",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 235
+          "line": 238
         },
         {
           "name": "seek",
@@ -530,14 +547,14 @@
           "returns": "List of visible objects.",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 245
+          "line": 248
         },
         {
           "name": "render_frame",
           "kind": "method",
           "owner": "scene.ProteinScene",
           "inherited": false,
-          "signature": "ProteinScene.render_frame(time=0.0, *, output=None, renderer=None, eevee=None, look=None)",
+          "signature": "ProteinScene.render_frame(\n    time=0.0,\n    *,\n    output=None,\n    renderer=None,\n    eevee=None,\n    look=None,\n    trace=None,\n)",
           "parameters": [
             {
               "name": "time",
@@ -561,7 +578,7 @@
               "annotation": false,
               "default": "None",
               "kind": "keyword only",
-              "description": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+              "description": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode. Pass an open renderer instance to reuse it across frames."
             },
             {
               "name": "eevee",
@@ -577,21 +594,29 @@
               "annotation": false,
               "default": "None",
               "kind": "keyword only",
-              "description": "StudioLook for the Studio renderer. None inherits the scene look."
+              "description": "StudioLook for Base lighting, materials and effects. None inherits the scene look."
+            },
+            {
+              "name": "trace",
+              "type": "",
+              "annotation": false,
+              "default": "None",
+              "kind": "keyword only",
+              "description": "TraceOptions for the Rust path tracer. None inherits the scene settings."
             }
           ],
           "description": "Render one point on the timeline to an image.",
           "returns": "RGBA uint8 image array.",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 289
+          "line": 292
         },
         {
           "name": "render",
           "kind": "method",
           "owner": "scene.ProteinScene",
           "inherited": false,
-          "signature": "ProteinScene.render(\n    output,\n    *,\n    codec='auto',\n    bitrate='20M',\n    progress=True,\n    renderer=None,\n    eevee=None,\n    look=None,\n)",
+          "signature": "ProteinScene.render(\n    output,\n    *,\n    codec='auto',\n    bitrate='20M',\n    progress=True,\n    renderer=None,\n    eevee=None,\n    look=None,\n    trace=None,\n)",
           "parameters": [
             {
               "name": "output",
@@ -631,7 +656,7 @@
               "annotation": false,
               "default": "None",
               "kind": "keyword only",
-              "description": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+              "description": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode."
             },
             {
               "name": "eevee",
@@ -647,21 +672,29 @@
               "annotation": false,
               "default": "None",
               "kind": "keyword only",
-              "description": "StudioLook for the Studio renderer. None inherits the scene look."
+              "description": "StudioLook for Base lighting, materials and effects. None inherits the scene look."
+            },
+            {
+              "name": "trace",
+              "type": "",
+              "annotation": false,
+              "default": "None",
+              "kind": "keyword only",
+              "description": "TraceOptions for the Rust path tracer. None inherits the scene settings."
             }
           ],
           "description": "Export the timeline to a video file.",
           "returns": "Dictionary containing frames, seconds, fps, platform, adapter, codec, and output. Here fps is render throughput; platform, adapter and codec describe the runtime selection.",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 335
+          "line": 330
         },
         {
           "name": "preview",
           "kind": "method",
           "owner": "scene.ProteinScene",
           "inherited": false,
-          "signature": "ProteinScene.preview(*, renderer=None, look=None, close_after=None)",
+          "signature": "ProteinScene.preview(*, renderer=None, look=None, trace=None, close_after=None)",
           "parameters": [
             {
               "name": "renderer",
@@ -669,7 +702,7 @@
               "annotation": false,
               "default": "None",
               "kind": "keyword only",
-              "description": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+              "description": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode."
             },
             {
               "name": "look",
@@ -677,7 +710,15 @@
               "annotation": false,
               "default": "None",
               "kind": "keyword only",
-              "description": "StudioLook for the Studio renderer. None inherits the scene look."
+              "description": "StudioLook for Base lighting, materials and effects. None inherits the scene look."
+            },
+            {
+              "name": "trace",
+              "type": "",
+              "annotation": false,
+              "default": "None",
+              "kind": "keyword only",
+              "description": "TraceOptions for the Rust path tracer. None inherits the scene settings."
             },
             {
               "name": "close_after",
@@ -692,7 +733,7 @@
           "returns": "None",
           "notes": "",
           "source": "src/proteinmotion/scene.py",
-          "line": 463
+          "line": 490
         }
       ],
       "extra_parameters": []
@@ -706,7 +747,7 @@
       "description": "Alias for ProteinScene.",
       "notes": "",
       "import_path": "proteinmotion",
-      "signature": "Scene(\n    *,\n    width=1920,\n    height=1080,\n    fps=30,\n    background='#0b1220',\n    msaa=4,\n    supersampling=None,\n    renderer=None,\n    look=None,\n    eevee=None,\n)",
+      "signature": "Scene(\n    *,\n    width=1920,\n    height=1080,\n    fps=30,\n    background='#0b1220',\n    msaa=4,\n    supersampling=None,\n    renderer=None,\n    trace=None,\n    look=None,\n    eevee=None,\n)",
       "parameters": [
         {
           "name": "width",
@@ -754,7 +795,7 @@
           "annotation": false,
           "default": "None",
           "kind": "keyword only",
-          "description": "Native and Studio renderers draw each frame at this multiple of the width and height (1, 2, 3, or 4) and average down in linear light. None uses 2 for outputs up to 1920 × 1080 and 1 for larger ones; EEVEE uses EEVEEOptions.supersampling instead."
+          "description": "Base draws at this multiple of the width and height (1, 2, 3 or 4) and averages down. None uses 1. Cinematic uses TraceOptions.samples."
         },
         {
           "name": "renderer",
@@ -762,7 +803,15 @@
           "annotation": false,
           "default": "None",
           "kind": "keyword only",
-          "description": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+          "description": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode."
+        },
+        {
+          "name": "trace",
+          "type": "",
+          "annotation": false,
+          "default": "None",
+          "kind": "keyword only",
+          "description": "TraceOptions for the Rust path tracer. None inherits the scene settings."
         },
         {
           "name": "look",
@@ -770,7 +819,7 @@
           "annotation": false,
           "default": "None",
           "kind": "keyword only",
-          "description": "StudioLook for the Studio renderer. None inherits the scene look."
+          "description": "StudioLook for Base lighting, materials and effects. None inherits the scene look."
         },
         {
           "name": "eevee",
@@ -2273,7 +2322,7 @@
       "module": "camera",
       "kind": "class",
       "href": "/reference/camera/Camera/",
-      "description": "A perspective camera with orbit, zoom, framing, depth cueing, and EEVEE lens focus.",
+      "description": "A perspective camera with orbit, zoom, framing, depth cueing, and lens focus for Trace and EEVEE.",
       "notes": "Each scene creates its own camera at scene.camera. Use frame() for initial setup and Focus or scene.focus() for animated camera movement.",
       "import_path": "proteinmotion.camera",
       "signature": "Camera()",
@@ -2289,7 +2338,7 @@
         "fov": "Vertical field of view in radians; initially 38 degrees.",
         "depth_cue": "Distance fog strength; 0 disables it.",
         "radius": "Framing radius used to choose clipping planes.",
-        "dof": "Whether EEVEE depth of field is enabled; initially False.",
+        "dof": "Whether Trace or EEVEE depth of field is enabled. Initially False.",
         "fstop": "Lens f-number, initially 5.6. Lower values produce more blur."
       },
       "guide": "regions",
@@ -4640,7 +4689,7 @@
       "kind": "class",
       "href": "/reference/animation/Reveal/",
       "description": "Open a view-dependent cutaway onto a region: geometry in front of it fades inside a window that follows the camera.",
-      "notes": "Works in the native renderer and in EEVEE. Atoms keep the region's bounding sphere, while cartoons and molecular surfaces are carved closer to its center. With shape='tunnel', a cylinder is drilled along the current view, stays fixed to the molecule, and shows a ring every `rings` Å from where its centerline reaches open space. No atoms move.",
+      "notes": "Works in Trace, Native, Studio and EEVEE. Atoms keep the region's bounding sphere, while cartoons and molecular surfaces are carved closer to its center. With shape='tunnel', a cylinder is drilled along the current view, stays fixed to the molecule, and shows a ring every `rings` Å from where its centerline reaches open space. No atoms move.",
       "import_path": "proteinmotion",
       "signature": "Reveal(\n    camera,\n    region=None,\n    *,\n    window=None,\n    softness=None,\n    band=None,\n    shape=None,\n    wall=None,\n    rings=None,\n    padding=None,\n    surface_keep=None,\n    rim=None,\n    **kwargs,\n)",
       "parameters": [
@@ -12996,7 +13045,7 @@
       ],
       "returns": "",
       "source": "src/proteinmotion/renderer.py",
-      "line": 309,
+      "line": 360,
       "bases": [],
       "attributes": {
         "adapter_info": "GPU adapter and backend information."
@@ -13041,7 +13090,7 @@
           "returns": "None",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1060
+          "line": 1067
         },
         {
           "name": "enqueue",
@@ -13079,7 +13128,7 @@
           "returns": "Frame array, or None while the readback pipeline fills.",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1064
+          "line": 1071
         },
         {
           "name": "drain",
@@ -13092,7 +13141,7 @@
           "returns": "Iterator of frame arrays.",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1120
+          "line": 1127
         },
         {
           "name": "render",
@@ -13130,7 +13179,7 @@
           "returns": "RGBA uint8 array or NV12 array, according to readback_format.",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1125
+          "line": 1132
         },
         {
           "name": "close",
@@ -13143,7 +13192,7 @@
           "returns": "None",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1133
+          "line": 1140
         },
         {
           "name": "__enter__",
@@ -13156,7 +13205,7 @@
           "returns": "The renderer.",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1165
+          "line": 1172
         },
         {
           "name": "__exit__",
@@ -13177,7 +13226,7 @@
           "returns": "None",
           "notes": "",
           "source": "src/proteinmotion/renderer.py",
-          "line": 1168
+          "line": 1175
         }
       ],
       "extra_parameters": []
@@ -13448,7 +13497,7 @@
       "kind": "class",
       "href": "/reference/animation/FocusPull/",
       "description": "Animate lens focus to a protein, residue selection or world point.",
-      "notes": "Uses an independent lens animation channel, so it can run with camera orbit or zoom. Requires the EEVEE renderer to show depth of field.",
+      "notes": "Uses an independent lens animation channel, so it can run with camera orbit or zoom. Trace and EEVEE show the depth of field.",
       "import_path": "proteinmotion",
       "signature": "FocusPull(\n    camera,\n    target,\n    *,\n    chain=None,\n    residues=None,\n    atoms=None,\n    fstop=None,\n    follow=True,\n    **kwargs,\n)",
       "parameters": [
@@ -21456,19 +21505,586 @@
       "alias": null,
       "members": [],
       "extra_parameters": []
+    },
+    {
+      "id": "trace.TraceOptions",
+      "name": "TraceOptions",
+      "module": "trace",
+      "kind": "class",
+      "href": "/reference/trace/TraceOptions/",
+      "description": "Control path sampling, lighting and denoising in the Rust renderer.",
+      "notes": "Use camera.set_focus() to sample the lens and FocusPull to change focus over time. For the quickest preview use four samples and zero bounces.",
+      "import_path": "proteinmotion",
+      "signature": "TraceOptions(\n    samples: int=32,\n    bounces: int=1,\n    denoise: bool=True,\n    roughness: float=0.38,\n    exposure: float=0.0,\n    key: float=1.35,\n    rim: float=1.65,\n    sky: float=1.0,\n    softness: float=0.36,\n)",
+      "parameters": [
+        {
+          "name": "samples",
+          "type": "int",
+          "annotation": true,
+          "default": "32",
+          "kind": "positional or keyword",
+          "description": "Camera paths per pixel, from 1 to 4096."
+        },
+        {
+          "name": "bounces",
+          "type": "int",
+          "annotation": true,
+          "default": "1",
+          "kind": "positional or keyword",
+          "description": "Maximum number of indirect bounces, from 0 to 8. Zero keeps direct lighting and a sky fill."
+        },
+        {
+          "name": "denoise",
+          "type": "bool",
+          "annotation": true,
+          "default": "True",
+          "kind": "positional or keyword",
+          "description": "Apply a spatial filter guided by sampling variance and lens blur."
+        },
+        {
+          "name": "roughness",
+          "type": "float",
+          "annotation": true,
+          "default": "0.38",
+          "kind": "positional or keyword",
+          "description": "Surface roughness from 0.1 to 1. Lower values narrow the highlights."
+        },
+        {
+          "name": "exposure",
+          "type": "float",
+          "annotation": true,
+          "default": "0.0",
+          "kind": "positional or keyword",
+          "description": "Exposure in stops before tone mapping, from −16 to 16."
+        },
+        {
+          "name": "key",
+          "type": "float",
+          "annotation": true,
+          "default": "1.35",
+          "kind": "positional or keyword",
+          "description": "Strength of the warm main light, from 0 to 100."
+        },
+        {
+          "name": "rim",
+          "type": "float",
+          "annotation": true,
+          "default": "1.65",
+          "kind": "positional or keyword",
+          "description": "Strength of the cool edge light, from 0 to 100."
+        },
+        {
+          "name": "sky",
+          "type": "float",
+          "annotation": true,
+          "default": "1.0",
+          "kind": "positional or keyword",
+          "description": "Strength of the environment light, from 0 to 100."
+        },
+        {
+          "name": "softness",
+          "type": "float",
+          "annotation": true,
+          "default": "0.36",
+          "kind": "positional or keyword",
+          "description": "Light spread from 0 to 2. Zero casts hard shadows."
+        }
+      ],
+      "returns": "",
+      "source": "src/proteinmotion/trace.py",
+      "line": 38,
+      "bases": [],
+      "attributes": {
+        "samples": "Camera paths per pixel, from 1 to 4096.",
+        "bounces": "Maximum number of indirect bounces, from 0 to 8. Zero keeps direct lighting and a sky fill.",
+        "denoise": "Apply a spatial filter guided by sampling variance and lens blur.",
+        "roughness": "Surface roughness from 0.1 to 1. Lower values narrow the highlights.",
+        "exposure": "Exposure in stops before tone mapping, from −16 to 16.",
+        "key": "Strength of the warm main light, from 0 to 100.",
+        "rim": "Strength of the cool edge light, from 0 to 100.",
+        "sky": "Strength of the environment light, from 0 to 100.",
+        "softness": "Light spread from 0 to 2. Zero casts hard shadows."
+      },
+      "guide": "rendering",
+      "example": null,
+      "alias": null,
+      "members": [],
+      "extra_parameters": []
+    },
+    {
+      "id": "trace.TraceRenderer",
+      "name": "TraceRenderer",
+      "module": "trace",
+      "kind": "class",
+      "href": "/reference/trace/TraceRenderer/",
+      "description": "Open the Cinematic mode of RustRenderer for ray tracing.",
+      "notes": "Use as a context manager. A Metal or Vulkan device with ray queries is required. Drain queued frames before rendering an individual still.",
+      "import_path": "proteinmotion",
+      "signature": "TraceRenderer(width=1920, height=1080, *, options=None, readback_format='rgba')",
+      "parameters": [
+        {
+          "name": "width",
+          "type": "",
+          "annotation": false,
+          "default": "1920",
+          "kind": "positional or keyword",
+          "description": "Image width in pixels."
+        },
+        {
+          "name": "height",
+          "type": "",
+          "annotation": false,
+          "default": "1080",
+          "kind": "positional or keyword",
+          "description": "Image height in pixels."
+        },
+        {
+          "name": "options",
+          "type": "",
+          "annotation": false,
+          "default": "None",
+          "kind": "keyword only",
+          "description": "TraceOptions instance or None to use defaults."
+        },
+        {
+          "name": "readback_format",
+          "type": "",
+          "annotation": false,
+          "default": "'rgba'",
+          "kind": "keyword only",
+          "description": "\"rgba\" for image arrays or \"nv12\" for video encoding."
+        }
+      ],
+      "returns": "",
+      "source": "src/proteinmotion/trace.py",
+      "line": 436,
+      "bases": [
+        "trace.RustRenderer"
+      ],
+      "attributes": {},
+      "guide": "rendering",
+      "example": null,
+      "alias": null,
+      "members": [
+        {
+          "name": "set_time",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.set_time(time)",
+          "parameters": [
+            {
+              "name": "time",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Timeline position in seconds."
+            }
+          ],
+          "description": "Set the film grain clock in seconds. Only Base applies film grain.",
+          "returns": "None.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 272
+        },
+        {
+          "name": "render",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.render(objects, camera, background)",
+          "parameters": [
+            {
+              "name": "objects",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Molecules, meshes and annotations from scene.seek(time)."
+            },
+            {
+              "name": "camera",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Camera used to project or frame objects."
+            },
+            {
+              "name": "background",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "RGB components from 0 to 1, such as scene.background."
+            }
+          ],
+          "description": "Draw a frame and wait for GPU readback.",
+          "returns": "An RGBA or NV12 uint8 array.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 407
+        },
+        {
+          "name": "enqueue",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.enqueue(objects, camera, background)",
+          "parameters": [
+            {
+              "name": "objects",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Molecules, meshes and annotations from scene.seek(time)."
+            },
+            {
+              "name": "camera",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Camera used to project or frame objects."
+            },
+            {
+              "name": "background",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "RGB components from 0 to 1, such as scene.background."
+            }
+          ],
+          "description": "Submit a frame and return the oldest image once three are queued.",
+          "returns": "A frame array, or None while filling the queue.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 413
+        },
+        {
+          "name": "drain",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.drain()",
+          "parameters": [],
+          "description": "Yield all remaining queued frame arrays in submission order.",
+          "returns": "Iterator of frame arrays.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 417
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.close()",
+          "parameters": [],
+          "description": "Release GPU buffers and renderer resources.",
+          "returns": "None",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 421
+        },
+        {
+          "name": "__enter__",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.__enter__()",
+          "parameters": [],
+          "description": "Enter a with Renderer(...) context.",
+          "returns": "The renderer.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 429
+        },
+        {
+          "name": "__exit__",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": true,
+          "signature": "TraceRenderer.__exit__(*args)",
+          "parameters": [
+            {
+              "name": "args",
+              "type": "",
+              "default": null,
+              "kind": "variadic positional",
+              "description": "Exception information supplied by the context manager."
+            }
+          ],
+          "description": "Close renderer resources on context exit.",
+          "returns": "None",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 432
+        }
+      ],
+      "extra_parameters": []
+    },
+    {
+      "id": "trace.RustRenderer",
+      "name": "RustRenderer",
+      "module": "trace",
+      "kind": "class",
+      "href": "/reference/trace/RustRenderer/",
+      "description": "Render a sequence of frames with one Rust GPU device and persistent geometry buffers.",
+      "notes": "Use as a context manager. All modes use Metal or Vulkan. Cinematic additionally requires support for ray queries. Drain queued video frames before rendering a still.",
+      "import_path": "proteinmotion",
+      "signature": "RustRenderer(\n    width=1920,\n    height=1080,\n    *,\n    mode='base',\n    options=None,\n    look=None,\n    msaa=4,\n    supersampling=1,\n    readback_format='rgba',\n)",
+      "parameters": [
+        {
+          "name": "width",
+          "type": "",
+          "annotation": false,
+          "default": "1920",
+          "kind": "positional or keyword",
+          "description": "Image width in pixels."
+        },
+        {
+          "name": "height",
+          "type": "",
+          "annotation": false,
+          "default": "1080",
+          "kind": "positional or keyword",
+          "description": "Image height in pixels."
+        },
+        {
+          "name": "mode",
+          "type": "",
+          "annotation": false,
+          "default": "'base'",
+          "kind": "keyword only",
+          "description": "Choose preview for rough drafts, base for fast shaded frames or cinematic for ray tracing."
+        },
+        {
+          "name": "options",
+          "type": "",
+          "annotation": false,
+          "default": "None",
+          "kind": "keyword only",
+          "description": "TraceOptions for Cinematic. None uses the default sampling and lighting."
+        },
+        {
+          "name": "look",
+          "type": "",
+          "annotation": false,
+          "default": "None",
+          "kind": "keyword only",
+          "description": "StudioLook for Base materials, lights and post-processing."
+        },
+        {
+          "name": "msaa",
+          "type": "",
+          "annotation": false,
+          "default": "4",
+          "kind": "keyword only",
+          "description": "Base geometry samples per pixel, either 1 or 4."
+        },
+        {
+          "name": "supersampling",
+          "type": "",
+          "annotation": false,
+          "default": "1",
+          "kind": "keyword only",
+          "description": "Base spatial resolution multiplier from 1 to 4."
+        },
+        {
+          "name": "readback_format",
+          "type": "",
+          "annotation": false,
+          "default": "'rgba'",
+          "kind": "keyword only",
+          "description": "\"rgba\" for image arrays or \"nv12\" for video encoding."
+        }
+      ],
+      "returns": "",
+      "source": "src/proteinmotion/trace.py",
+      "line": 196,
+      "bases": [],
+      "attributes": {},
+      "guide": "rendering",
+      "example": null,
+      "alias": null,
+      "members": [
+        {
+          "name": "set_time",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.set_time(time)",
+          "parameters": [
+            {
+              "name": "time",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Timeline position in seconds."
+            }
+          ],
+          "description": "Set the film grain clock in seconds. Only Base applies film grain.",
+          "returns": "None.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 272
+        },
+        {
+          "name": "render",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.render(objects, camera, background)",
+          "parameters": [
+            {
+              "name": "objects",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Molecules, meshes and annotations from scene.seek(time)."
+            },
+            {
+              "name": "camera",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Camera used to project or frame objects."
+            },
+            {
+              "name": "background",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "RGB components from 0 to 1, such as scene.background."
+            }
+          ],
+          "description": "Draw a frame and wait for GPU readback.",
+          "returns": "An RGBA or NV12 uint8 array.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 407
+        },
+        {
+          "name": "enqueue",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.enqueue(objects, camera, background)",
+          "parameters": [
+            {
+              "name": "objects",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Molecules, meshes and annotations from scene.seek(time)."
+            },
+            {
+              "name": "camera",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "Camera used to project or frame objects."
+            },
+            {
+              "name": "background",
+              "type": "",
+              "annotation": false,
+              "default": null,
+              "kind": "positional or keyword",
+              "description": "RGB components from 0 to 1, such as scene.background."
+            }
+          ],
+          "description": "Submit a frame and return the oldest image once three are queued.",
+          "returns": "A frame array, or None while filling the queue.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 413
+        },
+        {
+          "name": "drain",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.drain()",
+          "parameters": [],
+          "description": "Yield all remaining queued frame arrays in submission order.",
+          "returns": "Iterator of frame arrays.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 417
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.close()",
+          "parameters": [],
+          "description": "Release GPU buffers and renderer resources.",
+          "returns": "None",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 421
+        },
+        {
+          "name": "__enter__",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.__enter__()",
+          "parameters": [],
+          "description": "Enter a with Renderer(...) context.",
+          "returns": "The renderer.",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 429
+        },
+        {
+          "name": "__exit__",
+          "kind": "method",
+          "owner": "trace.RustRenderer",
+          "inherited": false,
+          "signature": "RustRenderer.__exit__(*args)",
+          "parameters": [
+            {
+              "name": "args",
+              "type": "",
+              "default": null,
+              "kind": "variadic positional",
+              "description": "Exception information supplied by the context manager."
+            }
+          ],
+          "description": "Close renderer resources on context exit.",
+          "returns": "None",
+          "notes": "",
+          "source": "src/proteinmotion/trace.py",
+          "line": 432
+        }
+      ],
+      "extra_parameters": []
     }
   ],
   "dependencies": {
-    "docs/reference/catalog.json": "a9a3620b550100e970c4be45e76d99e387b3bfd7dd2cf14f961ffa81410208a7",
+    "docs/reference/catalog.json": "66cef32031dc5097ad7faf71c1bed4d0eb6494cc3bc4290f6239801254b19374",
     "scripts/build_reference.py": "a50a8ba9cbfb80c7e1ccbcb39351b1f52d57d4aa9af559a08dab9fca7ea4b8ed",
-    "src/proteinmotion/__init__.py": "e3be777a9ac2dec1300277c95429a380fb1c632926a308ac56aeb1e7872aad93",
-    "src/proteinmotion/animation.py": "0f900d36e7301f9139371c1fb2c3cc62ebe2bd5bdcdec18d6ce0f8ed7c5318eb",
+    "src/proteinmotion/__init__.py": "96f16e955f0f7fc6ab1c5b496d2aa988178f5de2c18aff914c02c4743e09510b",
+    "src/proteinmotion/animation.py": "8e9a8a79643d9f047fed475865a4554b8c21ca071fae228a37ba78cf34f6dac6",
     "src/proteinmotion/annotations.py": "075b12875286c43db59d0288df5f1efceef80e16d103af091681f9c7d456e201",
     "src/proteinmotion/backbone.py": "0f6035cadef931ff286abbfa38d73d4ad49cd50748f36c3dddeab027177b65e8",
-    "src/proteinmotion/camera.py": "b86cb6ebb696925676393aa46d5c1820e316ab6ca3af514853b9bff5f75e70b8",
+    "src/proteinmotion/camera.py": "832cd7f0826a20d12f6c01a7e8ee8e53bcc1523df9612ec0cff329874a1cb2ca",
     "src/proteinmotion/conformations.py": "415216fb64f0eaaff417d5f35e856fc0a40a19cfd53fef0f8c81a52df7744976",
     "src/proteinmotion/density.py": "ec1d995930e4a0e466cfa22b7ce59ea7c568ab881cd9f0e09e349d47767e67f3",
-    "src/proteinmotion/distances.py": "a61c97f5b3bc495e1d59bc304f74f97e3716f3976d919780a4b3de778c817d53",
+    "src/proteinmotion/distances.py": "ec5a6516c3759a6528303076003ae151751b158cb65e43b7cf09cbbce21d62fd",
     "src/proteinmotion/eevee.py": "059b6d16b31180e7d991187b25d6a807be8ca123a153bedd9baad9fe4e682234",
     "src/proteinmotion/interactions.py": "c173ab98bb0e58523708cf8516fbef6d619b91d8962c079b32460bcb46e8eb85",
     "src/proteinmotion/looks.py": "08e6e088836016dd5427414d3ea151ab1be94e22383d8864467a20c76551989e",
@@ -21481,13 +22097,14 @@
     "src/proteinmotion/ramachandran.py": "da0de3d377417e9369dbaca9b23cdad6a2659981282828f18cd169452a3c7e05",
     "src/proteinmotion/rates.py": "c59ca03eb705a0c66c9c309cd10fee75c61c9eac727119c91cf1560703033fea",
     "src/proteinmotion/regions.py": "9f376cfaf2f454ef24b7441786aa58477cb0f0902d92bf8b885ba9405281eaad",
-    "src/proteinmotion/renderer.py": "06041e69c19bba7d6ed1bea04a0b5de4d1d528eeb8c07d5d21906933014b4519",
-    "src/proteinmotion/scene.py": "cb6b0f22bbeeb216bae37cf7a6f08c2c88e61d0fbfa4300abdab8488395f5559",
+    "src/proteinmotion/renderer.py": "6f6ca9234678b8b372ce0e008d3b1e81e4e4082924135c191d548aef3dd31e80",
+    "src/proteinmotion/scene.py": "1f6a436f28a302c4b23717e8b99108a92383b41c6c3535ee94830fa076e17c5c",
     "src/proteinmotion/styles.py": "2356f580d4c6aad2aa9378447686063373b7dddb3bcc2e20ea142ecae63a430e",
     "src/proteinmotion/styling.py": "32a40eff07ed77cabcad931e3b85c33612e25fd5b2a82c401235c2d9a1142bc1",
     "src/proteinmotion/thread.py": "207a02c7d675be99770fcf4cf1db9d440b2894efd47bbb0104e894db455e5ffc",
     "src/proteinmotion/timeline.py": "3394be0317a8452c008cc2e9129bc643b07ca80ea0a46322e167aa7f76a61146",
     "src/proteinmotion/torsions.py": "371f2a9965f37c0f0bd3b5f3139859c9b82aeffb6a8ef82266c6458ad261be41",
+    "src/proteinmotion/trace.py": "ebb17a6789176972bacd353b1b37a2a79ba31854501b6f5e1c324dbc1b3ebefe",
     "src/proteinmotion/trajectory.py": "86408c891c64bf591b31d3f664e0e57b4c61f71c5a33078e23ceeb182a0a67b9"
   }
 }

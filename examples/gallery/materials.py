@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class MaterialScene(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     label = ""
 
     def construct(self):

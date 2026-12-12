@@ -2,12 +2,13 @@
 
 [Browse the reference manual](https://pdpppd.github.io/proteinmotion/reference/) for individual class and function pages, parameters, methods, and rendered examples.
 
-This quick reference covers the public Python API in version 0.15.0. Import these names from `proteinmotion`, except `Camera` and `Renderer`, which are in their own modules.
+This quick reference covers the public Python API in this checkout. Import these names from `proteinmotion`, except `Camera` and `Renderer`, which are in their own modules.
 
 ## ProteinScene
 
 ```python
-ProteinScene(width=1920, height=1080, fps=30, background="#0b1220", msaa=4, supersampling=None)
+ProteinScene(width=1920, height=1080, fps=30, background="#0b1220", msaa=4,
+             supersampling=None, renderer=None, trace=None, look=None, eevee=None)
 ```
 
 Subclass `ProteinScene` and implement `construct()`. `Scene` is an alias.
@@ -21,9 +22,15 @@ Subclass `ProteinScene` and implement `construct()`. `Scene` is an alias.
 | `seek(time)` | Evaluate a time deterministically; supports backward seeks |
 | `render(output, codec="auto", bitrate="20M")` | Export an MP4 and return timing/adapter metadata |
 | `render_frame(time=0, output=None, renderer=None)` | Render one RGBA frame; optionally save an image |
-| `preview(renderer=None, look=None)` | Open native or Studio preview using scene defaults |
+| `preview(renderer=None, look=None, trace=None)` | Open an interactive window in Preview mode or choose Base or Cinematic |
 
 Animations in separate calls run sequentially. Concurrent writers to the same object property are rejected. Direct setters are captured at the current authoring time; `play()` interpolates changes. See [readable authoring](readable-authoring.md) for grouped timing, style reuse, selection algebra, and renderer settings.
+
+## RustRenderer
+
+Use `renderer="preview"`, `renderer="base"` (default), or `renderer="cinematic"` on scenes, stills and movies. Base takes `look=StudioLook(...)`. For lens depth of field use Cinematic with `camera.set_focus()` or `FocusPull`, and tune sampling with `trace=TraceOptions(samples=64, bounces=2)`.
+
+For many stills, open `RustRenderer(scene.width, scene.height, mode="base", look=scene.look)` in a context manager and pass it as `renderer` to `scene.render_frame`. The original `TraceRenderer(width, height, options=...)` opens Cinematic. See [render modes and controls](rendering.md).
 
 ## Protein
 
@@ -221,12 +228,13 @@ proteinmotion install-skill
 proteinmotion doctor
 proteinmotion render scene.py SceneName -o film.mp4 --fps 60
 proteinmotion still scene.py SceneName -o frame.png --time 4.5
+proteinmotion inspect scene.py SceneName --times 0 1 2 -o sheet.png
 proteinmotion preview scene.py SceneName
 ```
 
 `init` creates a starter scene and a 1UBQ structure in a new folder. `install-skill` copies the AI agent skill; `--path` selects its destination folder and `--force` replaces modified bundled files. The default destination is the Codex skills directory. All commands are also available through `python -m proteinmotion`.
 
-Shared render/still/preview options: `--width`, `--height`, `--fps`, `--msaa 1|4`, `--supersampling` (1–4 for the native and Studio renderers, by default 2 up to 1920 × 1080; any value of at least 1 for EEVEE, by default 1.5). Rendering also accepts `--codec` and `--bitrate`. With EEVEE, chosen by `--renderer eevee` or by the scene class, `--blender`, `--samples`, and `--supersampling` replace those fields of the scene's own `eevee` options; other renderers ignore `--blender` and `--samples`. Preview controls: drag to orbit, wheel to zoom, Space to pause, arrows to seek, Home to rewind, R to reset the camera, Escape to close.
+Use `--mode preview|base|cinematic` on render, still, inspect or preview. Shared options include `--width`, `--height`, `--fps`, `--msaa 1|4`, `--supersampling` (1–4 for Base, default 1; any value of at least 1 for EEVEE, by default 1.5). Rendering also accepts `--codec` and `--bitrate`. With EEVEE, chosen by `--renderer eevee` or by the scene class, `--blender`, `--samples`, and `--supersampling` replace those fields of the scene's own `eevee` options; Cinematic accepts `--samples`, `--bounces`, `--denoise`, `--no-denoise` and `--exposure`. Preview controls: drag to orbit, wheel to zoom, Space to pause, arrows to seek, Home to rewind, R to reset the camera, Escape to close.
 
 
 ## Numerical properties
@@ -257,7 +265,7 @@ Use `density.crop(region, padding=3)` for local views and `follow=protein` when 
 
 ## Readable authoring additions
 
-`StudioLook` provides lighting, material and effects recipes. Put `renderer="studio"` and `look=StudioLook(...)` on the scene class or pass them to its constructor. Preview, stills, movies and CLI share those settings. Derive looks with `look.with_presets(...)`.
+`StudioLook` provides lighting, material and effects recipes. Put `renderer="base"` and `look=StudioLook(...)` on the scene class or pass them to its constructor. Stills, movies and `preview --mode base` share those settings. Derive looks with `look.with_presets(...)`.
 
 `MolecularStyle` stores a representation and options; `TextStyle` stores typography; `TextGroup` stacks caption text; `AnimationGroup` assigns actions separate durations and offsets. `animation.during(seconds, delay=...)` is the timing shorthand. [Complete examples and migration notes](readable-authoring.md).
 

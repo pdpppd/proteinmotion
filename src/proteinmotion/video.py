@@ -1,7 +1,7 @@
 """Direct PyAV export with NVENC/VideoToolbox and a software fallback.
 
 ``ProteinScene.render`` writes its frames through ``VideoWriter``: RGBA arrays from EEVEE, or
-NV12 arrays that the native and Studio renderers convert on the GPU (shaders/nv12.wgsl), which
+NV12 arrays that Trace, Native and Studio convert on the GPU (shaders/nv12.wgsl), which
 hardware encoders take without another conversion. ``proteinmotion doctor`` lists and tests
 the encoders with ``available_encoders`` and ``probe_encoders``.
 """
@@ -74,7 +74,15 @@ def _configure_encoder(ctx, codec, width, height, rate, bits, pixel_format):
     elif codec.endswith("nvenc"):
         # Keep the renderer's NV12 frames in NV12 through upload to NVENC.
         # P4 balances throughput/quality without costly lookahead or multipass.
-        ctx.options = {"preset": "p4", "tune": "hq", "rc": "vbr", "cq": "18"}
+        # CQ alone can ignore the requested rate, especially with film grain.
+        ctx.options = {
+            "preset": "p4",
+            "tune": "hq",
+            "rc": "vbr",
+            "cq": "18",
+            "maxrate": str(bits * 7 // 5),
+            "bufsize": str(bits * 2),
+        }
     else:
         # Constant-quality mode; CRF 18 is near visually lossless for x264.
         ctx.options = {"crf": "18", "preset": "fast"}
@@ -218,7 +226,18 @@ class VideoWriter:
         )
         if pixels.shape != shape or str(pixels.dtype) != "uint8":
             raise ValueError(f"Video frame must have shape {shape} and use uint8 {self.pixel_format}")
-        frame = av.VideoFrame.from_ndarray(pixels, format=self.pixel_format)
+        # The Rust readback owns immutable bytes until PyAV releases the frame.
+        # Keep both NV12 planes in place, including any row padding. A caller
+        # supplying a mutable frame may reuse it immediately after write().
+        if (
+            self.pixel_format == "nv12"
+            and not pixels.flags.writeable
+            and pixels.strides[1] == 1
+            and pixels.strides[0] >= self.width
+        ):
+            frame = av.VideoFrame.from_numpy_buffer(pixels, format="nv12", width=self.width)
+        else:
+            frame = av.VideoFrame.from_ndarray(pixels, format=self.pixel_format)
         frame.pts, frame.time_base = self.count, self.time_base
         if self.pixel_format == "nv12":
             frame.colorspace = 1  # BT.709, limited range, as converted on the GPU.

@@ -15,7 +15,7 @@ class Camera:
 
     The eye sits ``distance`` from ``target`` at azimuth ``theta`` and elevation ``phi``,
     both in radians. frame() and focus() set the view at once; ``camera.animate`` and
-    Focus move it over time. The camera also holds EEVEE lens focus and the cutaway that
+    Focus move it over time. The camera also holds lens focus and the cutaway that
     Reveal opens.
     """
 
@@ -32,7 +32,7 @@ class Camera:
         self._tracking = None  # Protein or Region whose center the target follows.
         self.aspect = 16 / 9
         self._screen_position = (0.5, 0.5)  # Subject position on screen; (0, 0) is the top left.
-        # Lens depth of field, drawn by EEVEE.
+        # Lens depth of field for Trace and EEVEE.
         self.dof = False
         self.fstop = 5.6
         self._focus_target = None  # Protein or Region the focus follows; None keeps _focus_point.
@@ -53,7 +53,7 @@ class Camera:
         self.cutaway_rings = 5.0  # Spacing in Å of the depth rings on the tunnel wall.
 
     def set_focus(self, target, *, chain=None, residues=None, atoms=None, fstop=5.6, follow=True):
-        """Set EEVEE lens focus on a Protein, Region or world point; None disables DOF.
+        """Focus the Trace or EEVEE lens on a Protein, Region or world point. None disables DOF.
 
         Selectors use PDB author residue numbers, with inclusive tuple ranges.
         This changes lens focus without moving or zooming the camera.
@@ -76,7 +76,7 @@ class Camera:
         return self
 
     def lens_focus(self, target, *, fstop=5.6, follow=True):
-        """Set depth of field without changing framing (EEVEE)."""
+        """Set depth of field without changing framing (Trace and EEVEE)."""
         return self.set_focus(target, fstop=fstop, follow=follow)
 
     def composition_offset(self, screen_position=None, *, distance=None, aspect=None):

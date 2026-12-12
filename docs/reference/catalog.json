@@ -129,6 +129,11 @@
       "title": "Structure morphs",
       "description": "Match two experimental structures of one protein, morph between them, and measure domain motions.",
       "guide": "morphing"
+    },
+    "trace": {
+      "title": "Rust GPU rendering",
+      "description": "Render Preview, Base and Cinematic frames on Metal or Vulkan.",
+      "guide": "rendering"
     }
   },
   "parameters": {
@@ -146,7 +151,7 @@
     "duration": "Hold duration in seconds; must be nonnegative.",
     "time": "Timeline position in seconds.",
     "output": "Output file path.",
-    "renderer": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance.",
+    "renderer": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode.",
     "codec": "FFmpeg encoder name. auto tries H.264 VideoToolbox on macOS or NVENC elsewhere, then falls back to libx264 with a warning if hardware initialization fails.",
     "bitrate": "Target video bitrate, such as \"20M\".",
     "progress": "Print frame progress and render timing.",
@@ -381,7 +386,7 @@
     "allow_empty": "Allow an empty Region, as used internally by set operations.",
     "criteria": "Protein selection keyword filters to apply within this region.",
     "screen_position": "Normalized subject position; (0, 0) is top-left and (1, 1) bottom-right.",
-    "look": "StudioLook for the Studio renderer. None inherits the scene look.",
+    "look": "StudioLook for Base lighting, materials and effects. None inherits the scene look.",
     "close_after": "Optional preview timeout in seconds, for smoke testing.",
     "lighting": "Lighting preset: studio, soft, dramatic, or flat.",
     "material": "Material preset: rough, medium, or glossy.",
@@ -438,7 +443,8 @@
     "include_hydrogens": "Retain explicit hydrogen/deuterium atoms; default False. Enable for side-chain and nucleotide hydrogen-bond analysis.",
     "surface_keep": "Fraction of the inner kept region for the cutaway surface, in [0, 1].",
     "options": "Keyword options forwarded to the requested representation or plot.",
-    "pairs": "Pairs of source and target author residue identities: ((chain, number, insertion), (chain, number, insertion)); insertion codes may be omitted."
+    "pairs": "Pairs of source and target author residue identities: ((chain, number, insertion), (chain, number, insertion)); insertion codes may be omitted.",
+    "trace": "TraceOptions for the Rust path tracer. None inherits the scene settings."
   },
   "members": {
     "construct": {
@@ -776,7 +782,7 @@
     "scene.ProteinScene": {
       "description": "Define a protein animation as a sequence of play() and wait() calls.",
       "example": "motion",
-      "notes": "Subclass and implement construct(). Direct setters are recorded at the current authoring time. Use play() to interpolate. Define renderer and look on the scene class or constructor so CLI, preview, stills and movies agree.",
+      "notes": "Subclass and implement construct(). Direct setters are recorded at the current authoring time. Use play() to interpolate. Define renderer and its options on the scene class or constructor for stills and movies. Interactive preview and inspection default to Preview.",
       "attributes": {
         "camera": "Camera used by the scene.",
         "duration": "Total timeline duration in seconds.",
@@ -788,7 +794,7 @@
           "description": "Export the timeline to a video file.",
           "returns": "Dictionary containing frames, seconds, fps, platform, adapter, codec, and output. Here fps is render throughput; platform, adapter and codec describe the runtime selection.",
           "parameters": {
-            "renderer": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+            "renderer": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode."
           }
         },
         "focus": {
@@ -798,20 +804,20 @@
         "render_frame": {
           "description": "Render one point on the timeline to an image.",
           "parameters": {
-            "renderer": "native, studio, or eevee; None inherits the scene setting. render_frame also accepts a renderer instance."
+            "renderer": "Choose preview for drafts, base for fast exports (default), or cinematic for ray tracing. The preview window starts in Preview mode. Pass an open renderer instance to reuse it across frames."
           },
           "returns": "RGBA uint8 image array."
         }
       },
       "parameters": {
-        "supersampling": "Native and Studio renderers draw each frame at this multiple of the width and height (1, 2, 3, or 4) and average down in linear light. None uses 2 for outputs up to 1920 × 1080 and 1 for larger ones; EEVEE uses EEVEEOptions.supersampling instead."
+        "supersampling": "Base draws at this multiple of the width and height (1, 2, 3 or 4) and averages down. None uses 1. Cinematic uses TraceOptions.samples."
       }
     },
     "scene.Scene": {
       "description": "Alias for ProteinScene.",
       "alias": "scene.ProteinScene",
       "parameters": {
-        "supersampling": "Native and Studio renderers draw each frame at this multiple of the width and height (1, 2, 3, or 4) and average down in linear light. None uses 2 for outputs up to 1920 × 1080 and 1 for larger ones; EEVEE uses EEVEEOptions.supersampling instead."
+        "supersampling": "Base draws at this multiple of the width and height (1, 2, 3 or 4) and averages down. None uses 1. Cinematic uses TraceOptions.samples."
       }
     },
     "protein.Protein": {
@@ -884,7 +890,7 @@
       }
     },
     "camera.Camera": {
-      "description": "A perspective camera with orbit, zoom, framing, depth cueing, and EEVEE lens focus.",
+      "description": "A perspective camera with orbit, zoom, framing, depth cueing, and lens focus for Trace and EEVEE.",
       "example": "region-focus",
       "notes": "Each scene creates its own camera at scene.camera. Use frame() for initial setup and Focus or scene.focus() for animated camera movement.",
       "attributes": {
@@ -894,7 +900,7 @@
         "fov": "Vertical field of view in radians; initially 38 degrees.",
         "depth_cue": "Distance fog strength; 0 disables it.",
         "radius": "Framing radius used to choose clipping planes.",
-        "dof": "Whether EEVEE depth of field is enabled; initially False.",
+        "dof": "Whether Trace or EEVEE depth of field is enabled. Initially False.",
         "fstop": "Lens f-number, initially 5.6. Lower values produce more blur."
       },
       "members": {
@@ -1032,7 +1038,7 @@
         "camera": "The scene camera that owns the cutaway.",
         "region": "Region or Protein to reveal. A second Reveal on the open region reshapes its window smoothly."
       },
-      "notes": "Works in the native renderer and in EEVEE. Atoms keep the region's bounding sphere, while cartoons and molecular surfaces are carved closer to its center. With shape='tunnel', a cylinder is drilled along the current view, stays fixed to the molecule, and shows a ring every `rings` Å from where its centerline reaches open space. No atoms move.",
+      "notes": "Works in Trace, Native, Studio and EEVEE. Atoms keep the region's bounding sphere, while cartoons and molecular surfaces are carved closer to its center. With shape='tunnel', a cylinder is drilled along the current view, stays fixed to the molecule, and shows a ring every `rings` Å from where its centerline reaches open space. No atoms move.",
       "guide": "tunnels"
     },
     "animation.Conceal": {
@@ -1518,7 +1524,7 @@
         "fstop": "Destination f-number, or None to keep the current aperture.",
         "follow": "Follow the selected atoms through motion. False fixes the destination at the start of the clip."
       },
-      "notes": "Uses an independent lens animation channel, so it can run with camera orbit or zoom. Requires the EEVEE renderer to show depth of field."
+      "notes": "Uses an independent lens animation channel, so it can run with camera orbit or zoom. Trace and EEVEE show the depth of field."
     },
     "properties.ColorScale": {
       "description": "A fixed linear scale mapping scalar values to RGB colors.",
@@ -2049,6 +2055,83 @@
         "axis": "Unit rotation axis in the source's model frame.",
         "point": "Point on the axis nearest the domain's center, in Å.",
         "translation": "Shift along the axis in Å."
+      }
+    },
+    "trace.TraceOptions": {
+      "description": "Control path sampling, lighting and denoising in the Rust renderer.",
+      "notes": "Use camera.set_focus() to sample the lens and FocusPull to change focus over time. For the quickest preview use four samples and zero bounces.",
+      "parameters": {
+        "samples": "Camera paths per pixel, from 1 to 4096.",
+        "bounces": "Maximum number of indirect bounces, from 0 to 8. Zero keeps direct lighting and a sky fill.",
+        "denoise": "Apply a spatial filter guided by sampling variance and lens blur.",
+        "roughness": "Surface roughness from 0.1 to 1. Lower values narrow the highlights.",
+        "exposure": "Exposure in stops before tone mapping, from −16 to 16.",
+        "key": "Strength of the warm main light, from 0 to 100.",
+        "rim": "Strength of the cool edge light, from 0 to 100.",
+        "sky": "Strength of the environment light, from 0 to 100.",
+        "softness": "Light spread from 0 to 2. Zero casts hard shadows."
+      }
+    },
+    "trace.TraceRenderer": {
+      "description": "Open the Cinematic mode of RustRenderer for ray tracing.",
+      "notes": "Use as a context manager. A Metal or Vulkan device with ray queries is required. Drain queued frames before rendering an individual still.",
+      "parameters": {
+        "options": "TraceOptions instance or None to use defaults."
+      },
+      "members": {
+        "render": {
+          "description": "Draw a frame and wait for GPU readback.",
+          "returns": "An RGBA or NV12 uint8 array.",
+          "parameters": {
+            "objects": "Molecules, meshes and annotations from scene.seek(time).",
+            "background": "RGB components from 0 to 1, such as scene.background."
+          }
+        },
+        "enqueue": {
+          "description": "Submit a frame and return the oldest image once three are queued.",
+          "returns": "A frame array, or None while filling the queue.",
+          "parameters": {
+            "objects": "Molecules, meshes and annotations from scene.seek(time).",
+            "background": "RGB components from 0 to 1, such as scene.background."
+          }
+        },
+        "set_time": {
+          "description": "Set the film grain clock in seconds. Only Base applies film grain.",
+          "returns": "None."
+        }
+      }
+    },
+    "trace.RustRenderer": {
+      "description": "Render a sequence of frames with one Rust GPU device and persistent geometry buffers.",
+      "notes": "Use as a context manager. All modes use Metal or Vulkan. Cinematic additionally requires support for ray queries. Drain queued video frames before rendering a still.",
+      "parameters": {
+        "mode": "Choose preview for rough drafts, base for fast shaded frames or cinematic for ray tracing.",
+        "options": "TraceOptions for Cinematic. None uses the default sampling and lighting.",
+        "look": "StudioLook for Base materials, lights and post-processing.",
+        "msaa": "Base geometry samples per pixel, either 1 or 4.",
+        "supersampling": "Base spatial resolution multiplier from 1 to 4."
+      },
+      "members": {
+        "render": {
+          "description": "Draw a frame and wait for GPU readback.",
+          "returns": "An RGBA or NV12 uint8 array.",
+          "parameters": {
+            "objects": "Molecules, meshes and annotations from scene.seek(time).",
+            "background": "RGB components from 0 to 1, such as scene.background."
+          }
+        },
+        "enqueue": {
+          "description": "Submit a frame and return the oldest image once three are queued.",
+          "returns": "A frame array, or None while filling the queue.",
+          "parameters": {
+            "objects": "Molecules, meshes and annotations from scene.seek(time).",
+            "background": "RGB components from 0 to 1, such as scene.background."
+          }
+        },
+        "set_time": {
+          "description": "Set the film grain clock in seconds. Only Base applies film grain.",
+          "returns": "None."
+        }
       }
     }
   }

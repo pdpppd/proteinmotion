@@ -1,5 +1,7 @@
 # EEVEE and depth of field
 
+The [Rust path tracer](rendering.md) also supports `camera.set_focus()` and `FocusPull` and runs without Blender on supported GPUs.
+
 Render a ProteinMotion scene through Blender EEVEE and focus on selected atoms or residues. Camera movement, colors, opacity, labels, trajectories, and morphs use the existing scene API.
 
 [Watch Calmodulin in focus](calmodulin-in-focus.md): a 68-second film with helix close-ups, focus pulls, atomic detail, and a molecular surface. The page includes the full script beside its output.
@@ -24,7 +26,7 @@ proteinmotion render examples/eevee_focus.py HelixFocus --renderer eevee \
     --width 960 --height 540 --fps 60 -o helix-focus.mp4
 ```
 
-Use `--renderer native` for the default renderer. Interactive `preview` uses the native renderer; use `still --renderer eevee` to review EEVEE frames.
+Interactive playback supports Preview, Base and Cinematic. Use `still --renderer eevee` to review EEVEE frames.
 
 ## Focus on residues
 

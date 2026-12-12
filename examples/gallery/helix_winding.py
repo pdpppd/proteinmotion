@@ -9,7 +9,7 @@ from proteinmotion import FadeIn, Protein, ProteinScene, RamachandranPlot, SetTo
 
 
 class HelixWinding(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="studio", material="medium", effects="subtle")
 
     def construct(self):

@@ -1,5 +1,68 @@
 # Validation and performance
 
+## Rust render modes, development build, 12 December 2026
+
+On an Apple M3 Max with Metal, CPython 3.12.8 and Rust 1.93.1, the suite with `PROTEINMOTION_TEST_EEVEE=1` passed 404 Python tests and skipped six NVIDIA encoder checks. All six Rust tests passed. The macOS arm64 wheel and source distribution passed strict Twine checks. An isolated wheel installation rendered Preview and Cinematic stills and two Base movies, including the `studio` compatibility name. The NVIDIA checks below used a native build on Linux. Distribution wheels for Linux and Windows were outside that test.
+
+### NVIDIA TITAN RTX on Linux
+
+The Rust renderer ran headlessly on Ubuntu 26.04.1 with NVIDIA driver 580.173.02, Vulkan, Python 3.12.14 and PyAV 18.1.1. The device supported ray queries and passed H.264 and HEVC NVENC encode and decode checks. AV1 NVENC was unavailable. One Vulkan instance stays alive across movies. A regression test now probes the adapter 64 times in the same process.
+
+The bundled heme focus pull used 24 evenly spaced camera positions at 960 × 540 after a warm-up frame. These timings include scene evaluation and RGBA readback. They exclude encoding and startup. Reproduce with `python scripts/benchmark_trace.py --frames 24`.
+
+| Renderer | Frames per second |
+| --- | ---: |
+| Original Studio, default 2× spatial supersampling | 150.5 |
+| Original Studio, output resolution | 189.1 |
+| Preview, output resolution | 282.9 |
+| Base, output resolution and 4× MSAA | 311.9 |
+| Cinematic, 32 samples and two bounces | 18.2 |
+
+Base reached 2.07× the throughput of the previous Studio default and 1.65× at matched output resolution. The modes use different geometry and lighting. Preview's CLI defaults also reduce the resolution and movie frame rate. At matched resolution Preview can be slower than Base.
+
+For a complete export, `python scripts/benchmark_export.py --codecs h264_nvenc --repeats 3` wrote the 600-frame Quickstart movie at 1920 × 1080, 60 fps. After warm-up the three runs took 2.329, 2.406 and 2.356 seconds. Median throughput was 254.7 fps. Each run includes renderer initialization, scene evaluation, readback and encoding. Scene construction and validation are excluded. All three films decoded with the expected timestamps.
+
+The [film gallery](https://pdpppd.github.io/proteinmotion/gallery/) contains 39 Base examples and six scenes rendered in three modes. All 57 movies decoded completely (27,645 frames). These are single export measurements for the 20-second adenylyl cyclase scene, including the encoder. Molecular morphs with CPU-side coordinate calculations can take substantially longer.
+
+| Mode | Gallery resolution | Frames | Export time |
+| --- | --- | ---: | ---: |
+| Preview | 640 × 360 at 15 fps | 300 | 5.07 s |
+| Base | 1280 × 720 at 60 fps | 1,200 | 11.90 s |
+| Cinematic, 20 samples and one bounce | 1280 × 720 at 30 fps | 600 | 33.17 s |
+
+### Adenylyl cyclase tour on Apple M3 Max
+
+The same 20-second timeline for PDB 1CJK includes a camera orbit, labelled catalytic domains, a molecular surface, a tunnel cutaway and moving 3D distance rulers. Each run started after scene construction. Timings include renderer initialization, surface construction, scene evaluation, GPU readback and H.264 VideoToolbox encoding. Each 1080p run used 4× MSAA, 60 fps and 40 Mbit/s. The draft used 15 fps and 4 Mbit/s.
+
+| Mode | Output | Frames | Export time | Frames rendered per second |
+| --- | --- | ---: | ---: | ---: |
+| Original Studio, default 2× spatial supersampling | 1920 × 1080 | 1200 | 18.687 s | 64.22 |
+| Original Studio, spatial supersampling off | 1920 × 1080 | 1200 | 6.648 s | 180.50 |
+| Base, spatial supersampling off | 1920 × 1080 | 1200 | 4.393 s | 273.16 |
+| Preview, single sample | 640 × 360 | 300 | 1.232 s | 243.52 |
+
+Base achieved 4.25× the throughput of Studio at its previous defaults and 1.51× with both at output resolution. Geometry density and screen-space effects differ. Preview reduces frame count and resolution to shorten draft turnaround. A six-frame Preview contact sheet took 0.53 seconds from scene build through PNG output, excluding Python startup. These are single runs on this machine.
+
+### Bundled heme benchmark
+
+Run `python scripts/benchmark_trace.py --frames 40` to compare the last two seconds of the bundled focus pull. After a warm-up frame, the same 40 positions at 960 × 540 averaged 410 fps for Preview, 375 for Base, 225 for original Studio at 1×, 206 for original Studio at 2× and 12.6 for Cinematic at 32 samples and two bounces. These measures include RGBA readback and scene evaluation. They exclude video encoding and startup.
+
+### Earlier path tracer comparison
+
+The six-second heme focus pull at 1920 × 1080, 64 samples per pixel and two indirect bounces took 97.13 seconds with H.264 VideoToolbox at 36 Mbit/s. All 180 frames decoded with the expected dimensions and 30 fps timestamps.
+
+An earlier run with Blender included used the same twelve camera positions at 960 × 540, following a warm-up frame. The measurements include scene evaluation and RGBA readback. They exclude video encoding and renderer startup.
+
+| Renderer | Settings | Mean ms per frame | Frames per second |
+| --- | --- | ---: | ---: |
+| Native | 2× spatial supersampling | 3.17 | 315.0 |
+| Studio | 2× spatial supersampling | 5.22 | 191.7 |
+| Trace preview | 4 samples, direct lighting | 9.42 | 106.1 |
+| Trace | 32 samples, 2 bounces | 78.25 | 12.8 |
+| Blender EEVEE 5.2 | 32 samples, 1× resolution | 135.38 | 7.4 |
+
+Native and Studio omit lens blur. The EEVEE integration includes mesh transfer and image file I/O. A separate Cycles 5.2 Metal reference used pre-exported meshes, the same camera positions, 32 samples, two bounces and denoising. Its 0.81 fps includes Blender mesh synchronization and PNG output. The light models, display transforms, geometry tessellation and denoisers differ. Cycles showed smoother defocused edges at this sample count. These measurements describe this scene and machine only.
+
 ## Release 0.15.0: 16 October 2026
 
 The source archive and wheel, built from a clean export of the release tree, passed `twine check --strict`. In a fresh Python 3.12 environment outside the checkout, the wheel installed cleanly and passed `pip check` and the installed-package check, which covers packaged resources, the CLI, the starter scene, and the skill; native and Studio movies rendered from it with every frame decoded. The full suite passed 366 tests, with six NVIDIA-only cases skipped, on the Apple M3 Max with `PROTEINMOTION_TEST_EEVEE=1`. The readability changes and the heatmap and density fixes left 180 stills from every gallery scene, with their coordinates, bit-for-bit identical. Across the remaining fixes, 348 stills from all 87 documentation and gallery scenes were unchanged; only the `Write` animations of the gallery distances clip and the RNA styles clip changed, and both clips were re-rendered. The website build, TypeScript checks, and all 146 exported pages (35,508 local links and media references) passed verification.

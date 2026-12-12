@@ -24,3 +24,7 @@ output/windows-nvidia/
 .playwright-cli/
 .*_offsets.npz
 .*_offsets.lock
+
+/rust/target/
+src/proteinmotion/_trace*.so
+src/proteinmotion/_trace*.pyd

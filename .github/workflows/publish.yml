@@ -19,13 +19,17 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Verify release version
+        shell: bash
         env:
           PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
         run: |
@@ -53,11 +57,22 @@ jobs:
       - run: pytest -m "not gpu" -q
       - name: Build wheel from the source distribution
         run: python -m build
-      - run: python -m twine check --strict dist/*
+      - name: Prepare platform wheel and one shared source distribution
+        shell: bash
+        run: |
+          mkdir packages
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            python -m pip install auditwheel patchelf
+            auditwheel repair dist/*.whl --wheel-dir packages
+            cp dist/*.tar.gz packages/
+          else
+            cp dist/*.whl packages/
+          fi
+          python -m twine check --strict packages/*
       - uses: actions/upload-artifact@v7
         with:
-          name: pypi-distributions
-          path: dist/
+          name: pypi-distributions-${{ matrix.os }}
+          path: packages/
           if-no-files-found: error
           retention-days: 14
 
@@ -87,7 +102,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@v8
         with:
-          name: pypi-distributions
+          name: pypi-distributions-${{ matrix.os }}
           path: dist/
       - name: Install the wheel and verify outside the checkout
         shell: bash
@@ -110,7 +125,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: pypi-distributions
+          pattern: pypi-distributions-*
+          merge-multiple: true
           path: dist/
       - name: Publish the verified distributions
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1

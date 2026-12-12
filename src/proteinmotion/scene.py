@@ -6,7 +6,7 @@ animations it runs, and an optional rate_func override. Direct edits made betwee
 calls, such as ``protein.set_opacity(0.5)``, become zero-length clips. seek(time)
 restores every object to its state when it was added and replays the clips up to
 ``time``, so frames can be evaluated in any order. render() and render_frame() seek once
-per frame and pass the visible objects to the native, Studio or EEVEE renderer.
+per frame and pass the visible objects to the chosen renderer.
 """
 
 import math
@@ -25,12 +25,13 @@ class ProteinScene:
     """A protein movie defined by add(), play() and wait() calls, replayable at any time.
 
     Subclass it and override construct(), or call the methods on an instance. Set
-    ``renderer`` ("native", "studio" or "eevee"), ``look`` and ``eevee`` on the subclass
-    or in the constructor, so the command line, preview, stills and movies agree.
+    ``renderer`` to "preview", "base" (default), or "cinematic" on the subclass
+    or in the constructor. Use ``look`` for Base lighting and ``trace`` for Cinematic.
     """
 
     # Class-level defaults; constructor arguments of the same names override them.
-    renderer = "native"
+    renderer = "base"
+    trace = None
     look = None
     eevee = None
 
@@ -44,6 +45,7 @@ class ProteinScene:
         msaa=4,
         supersampling=None,
         renderer=None,
+        trace=None,
         look=None,
         eevee=None,
     ):
@@ -59,6 +61,7 @@ class ProteinScene:
         self.supersampling = supersampling
         self.background = color(background)
         self.renderer = renderer if renderer is not None else type(self).renderer
+        self.trace = trace if trace is not None else type(self).trace
         self.look = look if look is not None else type(self).look
         self.eevee = eevee if eevee is not None else type(self).eevee
         self.camera = Camera()
@@ -281,41 +284,33 @@ class ProteinScene:
         return visible
 
     def _supersampling(self):
-        """Native and Studio frames render at 2× up to 1920 × 1080 by default, then average down."""
+        """Legacy Native and Studio frames render at 2× up to 1920 × 1080 by default, then average down."""
         if self.supersampling is not None:
             return self.supersampling
         return 2 if self.width * self.height <= 1920 * 1080 else 1
 
-    def render_frame(self, time=0.0, *, output=None, renderer=None, eevee=None, look=None):
-        """Render a still. Use renderer='studio', look=StudioLook(...) for studio presets."""
-        from .renderer import Renderer
-
+    def render_frame(self, time=0.0, *, output=None, renderer=None, eevee=None, look=None, trace=None):
+        """Render a still. Use renderer='cinematic', trace=TraceOptions(...) to require ray tracing."""
         renderer, look, eevee = self._render_settings(renderer, look, eevee)
+        trace = self._trace_options(renderer, trace)
 
         if eevee is not None and renderer != "eevee":
             raise ValueError("EEVEE settings require renderer='eevee'")
-        if look is not None and renderer != "studio":
+        if look is not None and renderer not in ("studio", "base"):
             raise ValueError(
-                "StudioLook settings require renderer='studio'; configure existing renderers directly"
+                "StudioLook settings require renderer='base'; configure existing renderers directly"
             )
         # A renderer created here is closed afterwards; an instance passed in stays open
-        # for the caller to reuse. Native and Studio draw at _supersampling() times the
-        # output size and average down; EEVEE takes its supersampling from its options.
+        # for the caller to reuse across arbitrary timeline seeks.
         own = renderer is None or isinstance(renderer, str)
-        if renderer is None or renderer == "native":
-            renderer = Renderer(self.width, self.height, msaa=self.msaa, supersampling=self._supersampling())
-        elif renderer == "studio":
-            from .studio import StudioRenderer
-
-            renderer = StudioRenderer(
-                self.width, self.height, msaa=self.msaa, supersampling=self._supersampling(), look=look
-            )
+        if renderer in ("preview", "base", "cinematic", "native", "studio"):
+            renderer = self._gpu_renderer(renderer, look, trace, "rgba")
         elif renderer == "eevee":
             from .eevee import EEVEE
 
             renderer = EEVEE(self.width, self.height, options=eevee)
         elif isinstance(renderer, str):
-            raise ValueError("renderer must be 'native', 'studio', 'eevee', or a renderer instance")
+            raise ValueError("renderer must be 'preview', 'base', 'cinematic', or a renderer instance")
         try:
             objects = self.seek(time)
             # Studio film grain follows the scene time, clamped as seek() clamps it.
@@ -333,7 +328,16 @@ class ProteinScene:
                 renderer.close()
 
     def render(
-        self, output, *, codec="auto", bitrate="20M", progress=True, renderer=None, eevee=None, look=None
+        self,
+        output,
+        *,
+        codec="auto",
+        bitrate="20M",
+        progress=True,
+        renderer=None,
+        eevee=None,
+        look=None,
+        trace=None,
     ):
         """Export a movie. Studio lighting/material/effects are configured with look=StudioLook(...)."""
         import platform
@@ -341,12 +345,13 @@ class ProteinScene:
 
         self.build()
         renderer, look, eevee = self._render_settings(renderer, look, eevee)
-        if renderer not in ("native", "studio", "eevee"):
-            raise ValueError("renderer must be 'native', 'studio', or 'eevee'")
+        trace = self._trace_options(renderer, trace)
+        if renderer not in ("preview", "base", "cinematic", "native", "studio", "eevee"):
+            raise ValueError("renderer must be 'preview', 'base' or 'cinematic'")
         if renderer != "eevee" and eevee is not None:
             raise ValueError("EEVEE settings require renderer='eevee'")
-        if look is not None and renderer != "studio":
-            raise ValueError("StudioLook settings require renderer='studio'")
+        if look is not None and renderer not in ("studio", "base"):
+            raise ValueError("StudioLook settings require renderer='base'")
         # Frame i shows time i / fps; even an empty timeline gets one frame.
         count = max(1, math.ceil(self.duration * self.fps))
         platform_name = platform.system()
@@ -356,7 +361,7 @@ class ProteinScene:
                 output, count, start, platform_name, codec, bitrate, progress, eevee
             )
         return self._render_gpu_movie(
-            output, count, start, platform_name, codec, bitrate, progress, renderer, look
+            output, count, start, platform_name, codec, bitrate, progress, renderer, look, trace
         )
 
     def _render_eevee_movie(self, output, count, start, platform_name, codec, bitrate, progress, eevee):
@@ -386,29 +391,45 @@ class ProteinScene:
             print(f"\rEEVEE: rendered {count} frames in {elapsed:.2f}s -> {output}")
         return self._movie_summary(count, elapsed, adapter, writer.codec, platform_name, output)
 
-    def _render_gpu_movie(
-        self, output, count, start, platform_name, codec, bitrate, progress, renderer, look
-    ):
-        """Encode ``count`` frames from the native or Studio GPU renderer; return render()'s summary."""
-        import time
+    def _trace_options(self, renderer, trace):
+        if renderer == "cinematic":
+            return self.trace if trace is None else trace
+        if trace is not None:
+            raise ValueError("TraceOptions require renderer='cinematic'")
 
-        from .renderer import Renderer
-        from .video import VideoWriter
+    def _gpu_renderer(self, renderer, look, trace, readback_format):
+        if renderer == "native":
+            from .renderer import Renderer
 
-        options = {}
-        if renderer == "studio":
-            from .studio import StudioRenderer as Renderer
+            return Renderer(
+                self.width,
+                self.height,
+                msaa=self.msaa,
+                supersampling=self._supersampling(),
+                readback_format=readback_format,
+            )
+        from .trace import RustRenderer
 
-            options["look"] = look
-        # Frames are read back from the GPU as NV12, the encoder's input format.
-        with Renderer(
+        return RustRenderer(
             self.width,
             self.height,
+            mode="base" if renderer == "studio" else renderer,
+            options=trace,
+            look=look,
             msaa=self.msaa,
-            supersampling=self._supersampling(),
-            readback_format="nv12",
-            **options,
-        ) as renderer:
+            supersampling=(self.supersampling or 1) if renderer in ("base", "studio") else 1,
+            readback_format=readback_format,
+        )
+
+    def _render_gpu_movie(
+        self, output, count, start, platform_name, codec, bitrate, progress, renderer, look, trace
+    ):
+        """Encode NV12 frames with three GPU readbacks in flight."""
+        import time
+
+        from .video import VideoWriter
+
+        with self._gpu_renderer(renderer, look, trace, "nv12") as renderer:
             with VideoWriter(
                 output, self.width, self.height, self.fps, codec=codec, bitrate=bitrate, pixel_format="nv12"
             ) as writer:
@@ -453,18 +474,24 @@ class ProteinScene:
     def _render_settings(self, renderer, look, eevee):
         """Fill in unset renderer, look and EEVEE options from the scene's own settings.
 
-        The scene's look applies only to the studio renderer, and its EEVEE options only to eevee.
+        The scene's look applies to Base and its studio alias, and its EEVEE options only to eevee.
         """
         renderer = self.renderer if renderer is None else renderer
-        look = self.look if look is None and renderer == "studio" else look
+        if renderer == "auto":
+            renderer = "base"
+        elif renderer == "trace":
+            renderer = "cinematic"
+        if self.msaa not in (1, 4):
+            raise ValueError("msaa must be 1 or 4")
+        look = self.look if look is None and renderer in ("base", "studio") else look
         eevee = self.eevee if eevee is None and renderer == "eevee" else eevee
         return renderer, look, eevee
 
-    def preview(self, *, renderer=None, look=None, close_after=None):
+    def preview(self, *, renderer=None, look=None, trace=None, close_after=None):
         """Open an interactive window that plays this scene on the GPU."""
         from .preview import preview
 
-        return preview(self, renderer=renderer, look=look, close_after=close_after)
+        return preview(self, renderer=renderer, look=look, trace=trace, close_after=close_after)
 
 
 Scene = ProteinScene

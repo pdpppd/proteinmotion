@@ -1,8 +1,38 @@
 # Get started
 
-ProteinMotion requires Python 3.11 or later and a GPU. Windows NVIDIA systems use Vulkan and NVENC. macOS uses Metal and VideoToolbox. Rendering tests cover Apple silicon and an NVIDIA RTX 5070 Ti on Windows 11.
+ProteinMotion requires Python 3.11 or later and a GPU. Linux and Windows systems with NVIDIA GPUs use Vulkan and NVENC. macOS uses Metal and VideoToolbox. The Rust renderer has been tested on Apple silicon and a TITAN RTX running Linux.
 
-The same scene scripts work on both platforms. Each render automatically detects the operating system and available GPU, then selects the backend and video encoder. The render command prints the detected platform, GPU/backend and encoder before exporting. Platform flags are optional overrides.
+The same scene scripts work on these platforms. Each render automatically detects the operating system and available GPU, then selects the backend and video encoder. The render command prints the detected platform, GPU/backend and encoder before exporting. Platform flags are optional overrides.
+
+## Install the Rust renderer
+
+For the three render modes and the [film gallery](https://pdpppd.github.io/proteinmotion/gallery/), use the source checkout. The 0.15.0 release on PyPI predates these changes. Install Git, Python 3.11+ and stable Rust 1.87 or later. From a shell on macOS or Linux run
+
+```bash
+git clone https://github.com/pdpppd/proteinmotion.git
+cd proteinmotion
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[preview]"
+proteinmotion doctor --check-encoders
+proteinmotion inspect examples/gallery/cyclase.py --times 1 6 10 16 -o shots.png
+proteinmotion render examples/gallery/cyclase.py --mode base --width 1280 --height 720 --fps 60 -o tour.mp4
+```
+
+On Windows, use `py -3 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` in PowerShell in place of the two virtual environment commands. Use `--mode preview` for a rough movie and `--mode cinematic` for ray-traced lighting and depth of field. Rebuild after editing Rust or shader files with `python scripts/build_trace.py`.
+
+## Linux and NVIDIA GPUs
+
+For a headless machine, use a working NVIDIA driver with Vulkan support. Check for a free device with `nvidia-smi` and follow the host's scheduling rules. For example, on a machine with a single assigned TITAN RTX, these commands use Vulkan for rendering and select the NVIDIA H.264 hardware encoder explicitly.
+
+```bash
+export PROTEINMOTION_GPU_BACKEND=Vulkan
+export PROTEINMOTION_GPU_ADAPTER="TITAN RTX"
+proteinmotion doctor --check-encoders
+proteinmotion render examples/trace_heme.py --mode cinematic --codec h264_nvenc --width 1280 --height 720 --fps 30 -o heme.mp4
+```
+
+Replace the adapter name with one from the doctor report. Confirm all three `render_modes` and the `h264_nvenc` encoder. The name filter selects the Vulkan adapter. NVENC uses CUDA device visibility, so on multi-GPU hosts use the CUDA device assigned by the scheduler. A name alone cannot distinguish identical cards. Cinematic needs hardware ray queries. Use Base or Preview if only those modes are available. The headless render and inspect commands need no desktop session.
 
 ## Install the release
 
@@ -109,13 +139,15 @@ The base package includes PDB/mmCIF reading, state playback, surfaces, annotatio
 
 ```bash
 proteinmotion still my-movie/film.py ProteinMovie --time 5 -o my-movie/frame.png
+proteinmotion inspect my-movie/film.py ProteinMovie -o my-movie/review.png
 proteinmotion preview my-movie/film.py ProteinMovie
+proteinmotion render my-movie/film.py ProteinMovie --mode preview -o my-movie/draft.mp4
 proteinmotion render my-movie/film.py ProteinMovie --fps 60 --bitrate 20M -o my-movie/film.mp4
 ```
 
-Preview requires the `preview` extra: drag to orbit; wheel to zoom; Space to play/pause; Left/Right to seek; Home to rewind; R to reset the preview camera; Escape to close. Preview camera adjustments apply to the preview window only.
+Only the interactive window requires the `preview` extra. Drag to orbit and use the wheel to zoom. Space toggles playback, Left and Right seek, Home rewinds, R resets the camera and Escape closes the window. Preview camera adjustments apply to the preview window only.
 
-`scene.seek(t)` restores the scene at time `t`, including when seeking backward. `scene.render_frame(t)` returns an RGBA array; `output='frame.png'` saves it. Reuse a `Renderer` for many stills. MP4 export automatically tries `h264_videotoolbox` on macOS and `h264_nvenc` on Windows/Linux, then warns and falls back to `libx264` if hardware initialization fails. `--codec libx264` explicitly chooses CPU encoding; molecular rendering still requires a GPU. `hevc_videotoolbox`, `hevc_nvenc` and `av1_nvenc` are also supported when available. Export replaces the requested output only after encoding succeeds.
+`scene.seek(t)` restores the scene at time `t`, including when seeking backward. `scene.render_frame(t)` returns an RGBA array; `output='frame.png'` saves it. Reuse a `RustRenderer` for many stills. MP4 export automatically tries `h264_videotoolbox` on macOS and `h264_nvenc` on Windows/Linux, then warns and falls back to `libx264` if hardware initialization fails. `--codec libx264` explicitly chooses CPU encoding; molecular rendering still requires a GPU. `hevc_videotoolbox`, `hevc_nvenc` and `av1_nvenc` are also supported when available. Export replaces the requested output only after encoding succeeds.
 
 The CLI is also available as `python -m proteinmotion`.
 
@@ -134,9 +166,13 @@ See the [feature demo](showcase.md) or [NMR example](full-example.md). The repos
 
 The [reference manual](https://pdpppd.github.io/proteinmotion/reference/) lists classes, functions, parameters, and methods by module.
 
+## GPU ray tracing
+
+Run `proteinmotion doctor` and check `render_modes`. This checkout uses Base for fast shaded exports, Preview for interactive playback and headless inspection, and `--mode cinematic` for ray tracing. See [rendering](rendering.md) for source installation, depth of field, samples and lighting.
+
 ## Optional Blender EEVEE renderer
 
-Install [Blender 4.5 or later](https://www.blender.org/download/) for EEVEE depth of field. EEVEE is bundled with Blender; a separate Python `bpy` installation is unnecessary. The native renderer remains the default.
+Install [Blender 4.5 or later](https://www.blender.org/download/) for EEVEE. Blender includes EEVEE and its own Python environment.
 
 ```bash
 proteinmotion render my-movie/film.py ProteinMovie --renderer eevee --fps 60 -o film.mp4

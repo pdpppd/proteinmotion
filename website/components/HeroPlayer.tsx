@@ -6,17 +6,17 @@ export default function HeroPlayer() {
   return (
     <div>
       <Video
-        file="calmodulin-in-focus"
-        title="Calmodulin with depth of field, helix close-ups, and molecular surfaces"
+        file="gallery/cyclase-cinematic"
+        title="Adenylyl cyclase with a surface cutaway and metal ion callouts"
         autoplay
       />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-        <span>1:08 · EEVEE · 60 fps</span>
+        <span>Adenylyl cyclase · Cinematic · 20 s</span>
         <Link
-          href="/docs/calmodulin-in-focus/"
+          href="/gallery/#cyclase"
           className="inline-flex items-center gap-1.5 font-medium text-accent"
         >
-          Chapters and code <ArrowRightIcon />
+          View scene and code <ArrowRightIcon />
         </Link>
       </div>
     </div>

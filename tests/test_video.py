@@ -86,12 +86,13 @@ def test_hevc_movies_use_the_hvc1_tag(tmp_path, codec):
         pytest.skip(f"PyAV does not provide {codec}")
     path = tmp_path / "hevc.mp4"
     try:
-        writer = video.VideoWriter(path, 64, 48, 30, codec=codec)
+        # Match the encoder probe. Some NVENC cards reject a 64 × 48 input.
+        writer = video.VideoWriter(path, 320, 240, 30, codec=codec)
     except RuntimeError as exc:
         pytest.skip(f"{codec} unavailable: {exc}")
     with writer:
         for _ in range(3):
-            writer.write(np.zeros((48, 64, 4), np.uint8))
+            writer.write(np.zeros((240, 320, 4), np.uint8))
     with av.open(path) as movie:
         assert movie.streams.video[0].codec_context.codec_tag == "hvc1"
         assert len(list(movie.decode(video=0))) == 3
@@ -109,3 +110,23 @@ def test_unsupported_msaa_is_rejected_before_the_gpu_opens(msaa):
         scene.render_frame()
     with pytest.raises(ValueError, match="msaa must be 1 or 4"):
         ProteinScene(msaa=msaa)
+
+
+def test_nv12_immutable_padded_readback(tmp_path):
+    """Each queued frame owns its bytes. Row padding must never reach the image."""
+    path = tmp_path / "padded.mp4"
+    width, height = 318, 180
+    values = [35, 112, 215, 69, 144]
+    with video.VideoWriter(path, width, height, 30, codec="libx264", pixel_format="nv12") as writer:
+        for level in values:
+            raw = np.full((height * 3 // 2, 320), 128, np.uint8)
+            raw[:height, :width] = level
+            raw[:, width:] = 254
+            pixels = np.frombuffer(raw.tobytes(), np.uint8).reshape(raw.shape)[:, :width]
+            writer.write(pixels)
+    with av.open(path) as movie:
+        for frame, level in zip(movie.decode(video=0), values, strict=True):
+            yuv = frame.to_ndarray(format="yuv420p")
+            assert yuv.shape == (height * 3 // 2, width)
+            assert np.max(np.abs(yuv[:height].astype(int) - level)) <= 3
+            assert np.max(np.abs(yuv[height:].astype(int) - 128)) <= 3

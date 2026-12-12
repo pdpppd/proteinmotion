@@ -14,6 +14,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import proteinmotion
+from proteinmotion import _trace
 from proteinmotion.cli import load_scene
 
 
@@ -28,11 +29,15 @@ def main():
     direct = distribution.read_text("direct_url.json")
     assert not direct or not json.loads(direct).get("dir_info", {}).get("editable", False)
     assert proteinmotion.__version__ == distribution.version
+    assert Path(_trace.__file__).resolve().parent == root
     for relative in [
         "_gpu.py",
         "_blender_worker.py",
         "_eevee_geometry.py",
         "_thread_geometry.py",
+        "trace.py",
+        "raster.py",
+        "inspect_movie.py",
         "studio.py",
         "looks.py",
         "styles.py",
@@ -83,11 +88,20 @@ def main():
             scene.duration = 2
             output = work / "installed.mp4"
             report = scene.render(output, progress=False)
+            assert report["adapter"]["renderer"] == "base"
             with av.open(output) as video:
                 frames = list(video.decode(video=0))
             assert len(frames) == 60 and frames[-1].width == 640
             assert frames[-1].to_ndarray(format="rgb24").std() > 5
             print(json.dumps(report, indent=2))
+            from proteinmotion.trace import TraceOptions, trace_device
+
+            assert scene.render_frame(1, renderer="preview")[:, :, :3].std() > 5
+            if trace_device():
+                assert (
+                    scene.render_frame(1, renderer="cinematic", trace=TraceOptions(samples=2))[:, :, :3].std()
+                    > 5
+                )
             check_studio(movie / "1ubq.cif", work)
     print(f"Verified installed ProteinMotion {distribution.version}: {package}")
 

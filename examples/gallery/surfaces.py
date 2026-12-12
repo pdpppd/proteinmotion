@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class SurfaceKinds(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="soft", material="medium", effects="subtle")
 
     def construct(self):

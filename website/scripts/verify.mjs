@@ -72,6 +72,16 @@ for (const [file, { html }] of documents) {
   }
 }
 await stat(path.join(root, ".nojekyll"));
+const index = JSON.parse(
+  await readFile(path.join(root, "search-index.json"), "utf8"),
+);
+const gallery = JSON.parse(
+  await readFile(path.join(root, "media/gallery/manifest.json"), "utf8"),
+);
+for (const id of Object.keys(gallery)) {
+  if (!index.some((entry) => entry.href === `/gallery/#${id}`))
+    failures.push(`Gallery scene missing from search: ${id}`);
+}
 if (files.length < 13)
   failures.push(
     `Expected home, gallery, ten guides and 404; found ${files.length} HTML files`,

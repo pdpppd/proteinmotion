@@ -4,10 +4,15 @@ Include a reproducible example with each feature or fix. Describe the behavior, 
 
 ## Package development
 
+Install a recent stable Rust toolchain with Cargo, rustfmt and Clippy. Editable installs compile the CPython extension. Rebuild it with `python scripts/build_trace.py` after changing Rust code or embedded shaders.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev,md,preview]'
+cargo fmt --manifest-path rust/Cargo.toml --check
+cargo test --manifest-path rust/Cargo.toml --locked --release --lib
+cargo clippy --manifest-path rust/Cargo.toml --locked --release --all-targets -- -D warnings
 ruff format src tests examples scripts skills
 ruff check src tests examples scripts skills
 pytest
@@ -24,7 +29,7 @@ The docstring of `src/proteinmotion/__init__.py` lists where each part of the pa
 
 1. **Timeline.** A scene's `construct()` calls `add`, `play` and `wait`. `play` binds each animation once, when its clip is scheduled. `seek(t)` restores every object to the state it was added in, then replays the clips in order, each at its eased progress for `t` (`scene.py`, `timeline.py`). The `Animation` docstring in `animation.py` gives the rules a new animation must follow; the main one is that `apply(alpha)` depends only on `alpha` and on what `bind()` captured.
 2. **State.** Animations set `Protein` attributes and its per-atom arrays. `Protein.__init__` documents the shape and columns of each array. Arrays are replaced, never edited in place, because the renderers detect changes by object identity.
-3. **Drawing.** `Renderer` (`renderer.py`) uploads what changed, packed by `geometry.py`, and draws it with `shaders/molecule.wgsl`. Packed layouts are documented on both the Python and WGSL sides; change them together. `StudioRenderer` (`studio.py`) adds lighting and film effects, `eevee.py` sends meshes to Blender, and `video.py` encodes the frames.
+3. **Drawing.** `trace.py` passes scene data to `rust/src/geometry.rs`. The Rust engine in `gpu.rs` builds acceleration structures, dispatches the path tracer and denoiser, composites annotations and queues readbacks. Keep the packed layouts in Python, Rust and WGSL in sync. `raster.py` updates GPU assets for Preview and Base. Rust records draws in `raster.rs`, with optional density grids in `grid.rs` and a combined resolve in `resolve.wgsl`. The Python raster classes retain the legacy pipelines, `eevee.py` sends meshes to Blender, and `video.py` encodes the frames.
 
 Superpositions use `math3d.kabsch`. Keep frames deterministic: the same scene and time must give the same pixels, which the gallery and documentation previews rely on.
 
@@ -86,7 +91,7 @@ Build with `python -m build` (the wheel is built from the sdist). Install that w
 
 ### PyPI publishing
 
-The `publish.yml` workflow builds the source archive and wheel, validates the PyPI description, and checks the installed wheel on Linux, Windows, and macOS. Linux installation checks cover Python 3.11–3.14. A manual run with `publish` left false performs these checks without uploading.
+The `publish.yml` workflow builds a source archive and platform-specific CPython stable ABI wheels, validates the PyPI description, and checks the installed wheels on Linux, Windows, and macOS. Linux installation checks cover Python 3.11–3.14. A manual run with `publish` left false performs these checks without uploading.
 
 The [PyPI project](https://pypi.org/project/proteinmotion/) uses this GitHub Trusted Publisher:
 

@@ -13,7 +13,7 @@ Scene scripts import everything they need from here. Where the main pieces live:
   ``interactions``, ``plots``, ``ramachandran``.
 - Analysis: ``secondary`` (DSSP), ``properties``, ``interactions``, ``torsions``,
   ``confidence`` (pLDDT, PAE), ``conservation``.
-- Renderers: ``renderer`` (native wgpu, shaders in ``shaders/``), ``studio`` with
+- Renderers: ``trace`` and ``raster`` (Rust engine in ``rust/src/``), ``renderer`` (native wgpu), ``studio`` with
   ``looks``, ``eevee`` (optional Blender), ``preview``, ``video`` (encoding). ``geometry``,
   ``surface`` and ``mesh`` prepare the GPU data.
 - Command line: ``cli``, with ``authoring`` for ``init`` and ``install-skill``.
@@ -56,6 +56,7 @@ from .styling import Colorize, HideAtoms, HideSideChains, SetOpacity, ShowAtoms,
 from .thread import Thread, Unthread
 from .timeline import AnimationGroup
 from .torsions import RotateTorsions, SetTorsions, TorsionAngles, TorsionMarker
+from .trace import RustRenderer, TraceOptions, TraceRenderer
 from .trajectory import Trajectory
 
 __version__ = "0.15.0"
@@ -107,6 +108,9 @@ __all__ = [
     "Scene",
     "Protein",
     "Trajectory",
+    "RustRenderer",
+    "TraceOptions",
+    "TraceRenderer",
     "Rotate",
     "Morph",
     "Deform",

@@ -8,7 +8,8 @@ import {
   ExternalLinkIcon,
   MagnifyingGlassIcon,
 } from "@radix-ui/react-icons";
-import type { GalleryCategory, GalleryItem } from "@/lib/gallery";
+import Showcase, { ModeSwitch, Player } from "./GalleryPlayer";
+import type { GalleryCategory, GalleryItem, Mode } from "@/lib/gallery";
 
 const ALL = "all";
 const seconds = (value: number) =>
@@ -27,7 +28,8 @@ export default function GalleryBrowser({
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<Mode>("cinematic");
+  const featured = items.filter((item) => item.variants);
   const titles = useMemo(
     () => Object.fromEntries(categories.map((c) => [c.id, c.title])),
     [categories],
@@ -95,20 +97,6 @@ export default function GalleryBrowser({
     );
   }, []);
 
-  // Keep the selected category chip in view when the row scrolls on small screens.
-  useEffect(() => {
-    const row = tabs.current;
-    const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (row && tab) {
-      const offset =
-        tab.getBoundingClientRect().left - row.getBoundingClientRect().left;
-      row.scrollTo({
-        left: row.scrollLeft + offset - (row.clientWidth - tab.clientWidth) / 2,
-        behavior: "smooth",
-      });
-    }
-  }, [category]);
-
   // "/" focuses the search box unless the visitor is typing elsewhere.
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
@@ -145,67 +133,59 @@ export default function GalleryBrowser({
 
   return (
     <>
-      <div className="sticky top-[76px] z-20 -mx-5 border-b border-line bg-paper/95 px-5 pb-3 pt-4 backdrop-blur-sm md:-mx-10 md:px-10">
+      {featured.length > 0 && (
+        <Showcase
+          items={featured}
+          open={open}
+          suspended={!!current}
+          mode={mode}
+          change={setMode}
+        />
+      )}
+      <div className="sticky top-[76px] z-20 -mx-5 border-b border-line bg-paper/95 px-5 py-4 backdrop-blur-sm md:-mx-10 md:px-10">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="relative flex min-w-0 flex-1 items-center sm:max-w-sm">
-            <span className="sr-only">Search examples</span>
-            <MagnifyingGlassIcon className="pointer-events-none absolute left-3 h-4 w-4 text-muted" />
-            <input
-              ref={search}
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by feature, API name, or PDB ID"
-              className="w-full rounded-lg border border-line bg-white py-2.5 pl-9 pr-10 text-sm outline-none transition focus:border-accent"
-            />
-            {!query && (
-              <kbd className="pointer-events-none absolute right-3 hidden font-mono text-xs text-muted/70 sm:inline">
-                /
-              </kbd>
-            )}
-          </label>
+          <h2 className="mr-auto text-2xl font-medium tracking-[-.04em] sm:text-3xl">
+            Scene library
+          </h2>
           <p className="text-xs text-muted" role="status" aria-live="polite">
             {visible.length} {visible.length === 1 ? "example" : "examples"}
-            {terms.length ? ` matching “${query.trim()}”` : ""}
           </p>
-        </div>
-        <div
-          ref={tabs}
-          role="tablist"
-          aria-label="Gallery categories"
-          className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {[{ id: ALL, title: "All" }, ...categories].map((tab) => {
-            const selected = tab.id === category;
-            const count = counts[tab.id] ?? 0;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={selected}
-                aria-controls="gallery-results"
-                onClick={() => chooseCategory(tab.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] transition active:scale-[.98] ${
-                  selected
-                    ? "border-accent bg-accent text-white"
-                    : count
-                      ? "border-line bg-white text-ink hover:border-ink/30"
-                      : "border-line bg-white text-muted/60 hover:border-ink/20"
-                }`}
-              >
-                {tab.title}
-                <span
-                  className={`font-mono text-[10px] ${selected ? "text-white/75" : "text-muted"}`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+          <div className="flex w-full gap-2 sm:w-auto sm:flex-1 sm:justify-end md:max-w-[610px]">
+            <select
+              aria-label="Gallery category"
+              value={category}
+              onChange={(e) => chooseCategory(e.target.value)}
+              className="w-[39%] max-w-56 truncate rounded-lg border border-line bg-white px-2 text-sm font-medium text-ink sm:w-48"
+            >
+              {[{ id: ALL, title: "All categories" }, ...categories].map(
+                (tab) => (
+                  <option key={tab.id} value={tab.id}>
+                    {tab.title} ({counts[tab.id] ?? 0})
+                  </option>
+                ),
+              )}
+            </select>
+            <label className="relative flex min-w-0 flex-1 items-center sm:max-w-sm">
+              <span className="sr-only">Search examples</span>
+              <MagnifyingGlassIcon className="pointer-events-none absolute left-3 h-4 w-4 text-muted" />
+              <input
+                ref={search}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Feature, API or PDB ID"
+                className="w-full rounded-lg border border-line bg-white py-2.5 pl-9 pr-10 text-sm outline-none transition focus:border-accent"
+              />
+              {!query && (
+                <kbd className="pointer-events-none absolute right-3 hidden font-mono text-xs text-muted/70 sm:inline">
+                  /
+                </kbd>
+              )}
+            </label>
+          </div>
         </div>
       </div>
-
-      <div id="gallery-results" role="tabpanel" className="mt-8">
+      <div id="gallery-results" className="mt-8">
         {active && (
           <p className="mb-8 max-w-2xl text-sm leading-7 text-muted">
             {active.description}
@@ -254,7 +234,7 @@ export default function GalleryBrowser({
                 </button>
               </div>
             )}
-            <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((item) => (
                 <li key={item.id} id={item.id} className="min-w-0 scroll-mt-48">
                   <Card
@@ -275,6 +255,8 @@ export default function GalleryBrowser({
 
       {current && (
         <Detail
+          mode={mode}
+          change={setMode}
           item={current}
           category={titles[current.category]}
           position={
@@ -320,7 +302,7 @@ function Card({
       className="group block w-full text-left"
       aria-label={`${item.title}: open video and code`}
     >
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0b1220] ring-1 ring-black/5 transition group-hover:ring-accent/40">
+      <div className="relative aspect-video overflow-hidden rounded-lg bg-[#0b1220] ring-1 ring-black/5 transition group-hover:ring-accent/40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.poster}
@@ -340,12 +322,17 @@ function Card({
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
+        {item.variants && (
+          <span className="absolute left-3 top-3 rounded bg-black/60 px-2 py-1 font-mono text-[10px] text-white">
+            3 modes
+          </span>
+        )}
         <span className="absolute bottom-2.5 right-2.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[10px] text-white/90 backdrop-blur-sm">
           {seconds(item.duration)}
         </span>
       </div>
-      <div className="mt-3.5 flex items-start justify-between gap-3">
-        <h3 className="text-[15px] font-medium leading-snug tracking-tight group-hover:text-accent">
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <h3 className="text-[17px] font-medium leading-snug tracking-tight group-hover:text-accent">
           {item.title}
         </h3>
         {item.pdb && (
@@ -362,21 +349,13 @@ function Card({
       <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-muted">
         {item.summary}
       </p>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {item.tags.slice(0, 4).map((tag) => (
-          <span
-            key={tag}
-            className="rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] text-muted"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
     </button>
   );
 }
 
 function Detail({
+  mode,
+  change,
   item,
   category,
   position,
@@ -386,10 +365,13 @@ function Detail({
   item: GalleryItem;
   category: string;
   position: string;
+  mode: Mode;
+  change: (mode: Mode) => void;
   onClose: () => void;
   onStep?: (offset: number) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const clip = item.variants?.[mode];
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) {
@@ -457,18 +439,17 @@ function Detail({
       </div>
       <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:overflow-hidden">
         <div className="min-w-0 p-5 lg:overflow-y-auto">
-          <video
-            key={item.id}
-            src={item.video}
-            poster={item.poster}
-            controls
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-label={item.title}
-            className="aspect-video w-full rounded-lg bg-[#0b1220]"
-          />
+          <div className="overflow-hidden rounded-lg">
+            <Player key={item.id} item={item} mode={mode} />
+          </div>
+          {clip && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <ModeSwitch value={mode} change={change} />
+              <span className="font-mono text-[11px] text-muted">
+                {clip.height}p · {clip.render_seconds.toFixed(2)} s export
+              </span>
+            </div>
+          )}
           <h2
             id="gallery-detail-title"
             className="mt-5 text-2xl font-medium tracking-[-.025em]"
@@ -496,7 +477,7 @@ function Detail({
               View source <ExternalLinkIcon />
             </a>
             <a
-              href={item.video}
+              href={clip?.video ?? item.video}
               download
               className="inline-flex items-center gap-1.5 text-muted hover:text-ink"
             >
@@ -504,15 +485,34 @@ function Detail({
             </a>
             <span className="font-mono text-[10px] text-muted">
               {item.pdb && `${item.pdb} · `}
-              {seconds(item.duration)} · 60 fps
+              {seconds(item.duration)}
+              {item.fps ? " · " + (clip?.fps ?? item.fps) + " fps" : ""}
             </span>
           </div>
         </div>
         <div className="min-w-0 border-t border-line bg-paper/60 p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
+          <p className="example-label">
+            Render <span>From a source checkout</span>
+          </p>
+          <div
+            className="mb-5"
+            dangerouslySetInnerHTML={{
+              __html: clip?.commandHTML ?? item.commandHTML,
+            }}
+          />
           {item.codeHTML && (
             <>
               <p className="example-label">
-                Scene <span>{item.sourceLabel}</span>
+                Scene{" "}
+                {item.script && (
+                  <a
+                    href={item.script}
+                    download
+                    className="inline-flex items-center gap-1 text-accent"
+                  >
+                    <DownloadIcon /> Download Python
+                  </a>
+                )}
               </p>
               <div
                 className="gallery-code"
@@ -520,10 +520,6 @@ function Detail({
               />
             </>
           )}
-          <p className={`example-label ${item.codeHTML ? "mt-5" : ""}`}>
-            Render <span>From a source checkout</span>
-          </p>
-          <div dangerouslySetInnerHTML={{ __html: item.commandHTML }} />
         </div>
       </div>
     </dialog>

@@ -1,4 +1,4 @@
-"""The ``proteinmotion`` command line: doctor, init, install-skill, render, still and preview.
+"""The ``proteinmotion`` command line: doctor, init, install-skill, render, still, inspect and preview.
 
 ``main`` is the console script named in pyproject.toml and also runs for
 ``python -m proteinmotion``. It parses the arguments and hands each subcommand to its own
@@ -88,9 +88,25 @@ def _build_parser():
     skill.add_argument(
         "--force", action="store_true", help="Replace modified bundled files; preserve unrelated files"
     )
-    # render, still and preview share the scene and renderer options.
-    for mode in ("render", "still", "preview"):
-        subparser = commands.add_parser(mode)
+    # render, still, inspect and preview share the scene and renderer options.
+    for mode in ("render", "still", "preview", "inspect"):
+        subparser = commands.add_parser(
+            mode,
+            help={
+                "inspect": "Render a timestamped contact sheet and JSON report without opening a window",
+                "preview": "Play a draft in a window",
+                "still": "Render a single frame",
+                "render": "Export a movie",
+            }[mode],
+        )
+        if mode == "inspect":
+            subparser.add_argument(
+                "--times",
+                nargs="+",
+                type=float,
+                help="Seconds to render, in order (default: six evenly spaced frames)",
+            )
+            subparser.add_argument("--columns", type=int, default=3)
         gpu_parsers.append(subparser)
         subparser.add_argument("file", type=Path)
         subparser.add_argument("scene", nargs="?")
@@ -100,7 +116,14 @@ def _build_parser():
         subparser.add_argument("--msaa", type=int, choices=(1, 4), default=None)
         if mode != "preview":
             subparser.add_argument("-o", "--output", type=Path, required=True)
-        subparser.add_argument("--renderer", choices=("native", "studio", "eevee"), default=None)
+        subparser.add_argument(
+            "--mode",
+            "--renderer",
+            dest="renderer",
+            choices=("preview", "base", "cinematic", "auto", "trace", "native", "studio", "eevee"),
+            metavar="{preview,base,cinematic}",
+            help="Preview for drafts, Base for fast exports, Cinematic for ray tracing. Legacy renderer names still work.",
+        )
         subparser.add_argument("--lighting", choices=tuple(LIGHTING_PRESETS), help="Studio lighting preset")
         subparser.add_argument("--material", choices=tuple(MATERIAL_PRESETS), help="Studio material preset")
         subparser.add_argument(
@@ -113,14 +136,22 @@ def _build_parser():
         subparser.add_argument("--blender", help="Blender executable path (EEVEE only)")
         # None when not given, so a scene's own EEVEE options keep their sample count.
         subparser.add_argument(
-            "--samples", type=int, default=None, help="EEVEE samples per pixel (default 64)"
+            "--samples", type=int, default=None, help="Cinematic or EEVEE samples per pixel"
         )
+        subparser.add_argument("--bounces", type=int, help="Cinematic indirect bounces (0–8)")
+        subparser.add_argument(
+            "--denoise",
+            action=argparse.BooleanOptionalAction,
+            default=None,
+            help="Cinematic edge-aware filter",
+        )
+        subparser.add_argument("--exposure", type=float, help="Cinematic exposure in stops")
         subparser.add_argument(
             "--supersampling",
             type=float,
             default=None,
-            help="Render at this multiple of the output size and average down: 1-4 for native and "
-            "Studio (default 2 up to 1920x1080, else 1); any value of at least 1 for EEVEE (default 1.5)",
+            help="Render at this multiple of the output size and average down: 1-4 for Base (default 1) or "
+            "legacy Native; any value of at least 1 for EEVEE (default 1.5)",
         )
         if mode == "render":
             subparser.add_argument("--codec", default="auto")
@@ -156,10 +187,34 @@ def main():
     elif args.command == "doctor":
         _doctor_command(args)
     else:
-        # render, still and preview. Bad Studio options are reported before the scene file runs.
+        # render, still, inspect and preview. Bad Studio options are reported before the scene file runs.
         look = _studio_look(parser, args)
         scene = _load_command_scene(parser, args)
-        if args.command == "render":
+        if args.command in ("preview", "inspect") and not args.renderer:
+            ray_options = (args.samples, args.bounces, args.denoise, args.exposure)
+            args.renderer = "cinematic" if any(value is not None for value in ray_options) else "preview"
+        _configure_trace(parser, args, scene)
+        if (args.renderer or scene.renderer) == "preview":
+            from .preview import preview_size
+
+            if args.supersampling is not None and args.supersampling != 1:
+                parser.error("Preview uses single sampling. Choose --mode base for supersampling.")
+            if args.width is None and args.height is None:
+                scene.width, scene.height = preview_size(scene.width, scene.height)
+                scene.camera.aspect = scene.width / scene.height
+            if args.fps is None:
+                scene.fps = min(scene.fps, 15.0)
+        if args.command == "inspect":
+            from .inspect_movie import storyboard
+
+            if args.renderer not in ("preview", "base", "cinematic", "trace", "auto", "studio"):
+                parser.error("Inspect requires Preview, Base or Cinematic")
+            try:
+                report = storyboard(scene, args.output, args.times, args.columns, args.renderer, look)
+            except ValueError as exc:
+                parser.error(str(exc))
+            print(json.dumps(report, indent=2))
+        elif args.command == "render":
             _render_command(args, scene, look, _eevee_options(parser, args, scene))
         elif args.command == "still":
             _still_command(args, scene, look, _eevee_options(parser, args, scene))
@@ -202,6 +257,7 @@ def _doctor_command(args):
 
     from ._gpu import select_adapter
     from .eevee import find_blender
+    from .trace import raster_device, trace_device
     from .video import available_encoders, probe_encoders
 
     # Blender and a working GPU are reported as missing rather than raising.
@@ -228,6 +284,13 @@ def _doctor_command(args):
                 "adapters": [dict(a.info) for a in wgpu.gpu.enumerate_adapters_sync()],
                 "selected_adapter": selected,
                 "gpu_error": gpu_error,
+                "raster_device": raster_device(),
+                "trace_device": trace_device(),
+                "render_modes": {
+                    "preview": raster_device(),
+                    "base": raster_device(),
+                    "cinematic": trace_device(),
+                },
                 "ffmpeg_executable_optional": shutil.which("ffmpeg"),
                 "encoders": encoders,
                 **({"encoder_checks": probe_encoders()} if args.check_encoders else {}),
@@ -241,7 +304,7 @@ def _doctor_command(args):
 def _studio_look(parser, args):
     """StudioLook from the --lighting, --material, --effects, --grain, --bloom and --halation flags.
 
-    Returns None when none was given. Any of them selects the Studio renderer when no
+    Returns None when none was given. Any of them selects Base when no
     renderer was named, and is an error with another renderer.
     """
     look = None
@@ -251,9 +314,9 @@ def _studio_look(parser, args):
         if getattr(args, name) is not None
     }
     if settings:
-        args.renderer = args.renderer or "studio"
-        if args.renderer not in (None, "studio"):
-            parser.error("Lighting, material and effects options require --renderer studio")
+        args.renderer = args.renderer or "base"
+        if args.renderer not in ("base", "studio", "auto"):
+            parser.error("Lighting, material and effects options require --renderer studio or --mode base")
         # Grain, bloom and halation take a number or a preset name.
         for name in ("grain", "bloom", "halation"):
             if name in settings:
@@ -287,6 +350,35 @@ def _load_command_scene(parser, args):
     if factor is not None and not whole and (args.renderer or scene.renderer) != "eevee":
         parser.error("--supersampling must be 1, 2, 3, or 4 for the native and Studio renderers")
     return scene
+
+
+def _configure_trace(parser, args, scene):
+    from dataclasses import replace
+
+    from .trace import TraceOptions
+
+    backend = args.renderer or scene.renderer
+    values = {k: getattr(args, k) for k in ("bounces", "denoise", "exposure") if getattr(args, k) is not None}
+    if (backend == "auto" or not args.renderer and backend == "base") and (values or (args.samples or 0) > 0):
+        args.renderer = backend = "cinematic"
+    if backend not in ("trace", "cinematic"):
+        if values:
+            parser.error("--bounces, --denoise and --exposure require --mode cinematic")
+        if args.renderer in ("preview", "base") and args.samples is not None:
+            parser.error("--samples requires --mode cinematic")
+        return
+    if (values or args.samples is not None) and not args.renderer:
+        args.renderer = backend
+    if args.supersampling is not None:
+        parser.error("Use --samples to control Cinematic sampling")
+    if args.samples is not None:
+        values["samples"] = args.samples
+    if values:
+        try:
+            default = TraceOptions(samples=4, bounces=0) if args.command == "preview" else TraceOptions()
+            scene.trace = replace(scene.trace or default, **values)
+        except (TypeError, ValueError) as exc:
+            parser.error(str(exc))
 
 
 def _eevee_options(parser, args, scene):

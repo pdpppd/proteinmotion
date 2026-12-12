@@ -190,6 +190,26 @@ def _skin(xyz, vertices):
     return neighbors, weights
 
 
+def surface_buffers(p, mesh):
+    """Pack a skinned surface for the shared molecular vertex shader."""
+    # Interleaved vertices in the layout listed in __init__. Integer columns are
+    # written through a uint32 view of the float32 array.
+    data = np.zeros((len(mesh.vertices), 18), np.float32)
+    data[:, :3], data[:, 3:6] = mesh.vertices, mesh.normals
+    data[:, 6:10].view(np.uint32)[:] = mesh.neighbors
+    data[:, 10:14] = mesh.weights
+    if p.color_scheme == "element":
+        data[:, 14:17] = atom_metadata(p)[mesh.owners, :3]
+    else:
+        residue_ids = np.array([a.residue_index for a in p.topology.atoms])
+        data[:, 14:17] = residue_colors(p)[residue_ids[mesh.owners]]
+    data[:, 17].view(np.uint32)[:] = mesh.owners
+    # The shader reads the reference positions as array<vec4f>; the fourth float is unused.
+    ref = np.zeros((len(mesh.reference), 4), np.float32)
+    ref[:, :3] = mesh.reference
+    return data, ref
+
+
 class SurfaceGPU:
     """GPU buffers and draw call for one protein's surface mesh (native and Studio renderers).
 
@@ -287,21 +307,7 @@ class SurfaceGPU:
             buffer.destroy()
         self.buffers = []
         d, mesh, p = self.renderer.device, self.mesh, self.protein
-        # Interleaved vertices in the layout listed in __init__. Integer columns are
-        # written through a uint32 view of the float32 array.
-        data = np.zeros((len(mesh.vertices), 18), np.float32)
-        data[:, :3], data[:, 3:6] = mesh.vertices, mesh.normals
-        data[:, 6:10].view(np.uint32)[:] = mesh.neighbors
-        data[:, 10:14] = mesh.weights
-        if p.color_scheme == "element":
-            data[:, 14:17] = atom_metadata(p)[mesh.owners, :3]
-        else:
-            residue_ids = np.array([a.residue_index for a in p.topology.atoms])
-            data[:, 14:17] = residue_colors(p)[residue_ids[mesh.owners]]
-        data[:, 17].view(np.uint32)[:] = mesh.owners
-        # The shader reads the reference positions as array<vec4f>; the fourth float is unused.
-        ref = np.zeros((len(mesh.reference), 4), np.float32)
-        ref[:, :3] = mesh.reference
+        data, ref = surface_buffers(p, mesh)
         self.vertices = d.create_buffer_with_data(data=data, usage=wgpu.BufferUsage.VERTEX)
         self.indices = d.create_buffer_with_data(data=mesh.faces, usage=wgpu.BufferUsage.INDEX)
         self.reference = d.create_buffer_with_data(data=ref, usage=wgpu.BufferUsage.STORAGE)

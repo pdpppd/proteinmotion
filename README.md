@@ -10,15 +10,15 @@ ProteinMotion is a Python package for animating proteins, DNA, and RNA. Load a s
 
 [Documentation](https://pdpppd.github.io/proteinmotion/) · [Video examples](https://pdpppd.github.io/proteinmotion/gallery/) · [Reference manual](https://pdpppd.github.io/proteinmotion/reference/) · [PyPI](https://pypi.org/project/proteinmotion/) · [Releases](https://github.com/pdpppd/proteinmotion/releases)
 
-[![Calmodulin helix with depth of field](https://pdpppd.github.io/proteinmotion/media/calmodulin-in-focus.jpg)](https://pdpppd.github.io/proteinmotion/docs/calmodulin-in-focus/)
+[![Iron in focus, PDB 4HHB](https://pdpppd.github.io/proteinmotion/media/gallery/heme-cinematic.jpg)](https://pdpppd.github.io/proteinmotion/gallery/)
 
-**Calmodulin in focus** is a 68-second EEVEE film at 1080p/60 fps. It shows helix close-ups, focus pulls, transparent surroundings, backbone atoms, and a surface colored by B factor. [Full script and output](https://pdpppd.github.io/proteinmotion/docs/calmodulin-in-focus/) · [Python source](https://github.com/pdpppd/proteinmotion/blob/main/examples/calmodulin_in_focus.py)
+**[Explore the film gallery](https://pdpppd.github.io/proteinmotion/gallery/)**. Switch between Preview, Base and Cinematic on six matching timelines, including a 20-second [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#cyclase). Browse 39 focused examples and download the Python scenes. These modes require the [Rust source build](https://pdpppd.github.io/proteinmotion/docs/getting-started/#install-the-rust-renderer).
 
 The [calmodulin and troponin C demo](https://pdpppd.github.io/proteinmotion/docs/showcase/) also covers NMR conformations, backbone morphing, distance measurements, and interaction highlights.
 
 ## Install
 
-Use Python 3.11 or later and a GPU. Windows NVIDIA systems use Vulkan for rendering and NVENC for video encoding. macOS uses Metal and VideoToolbox; on Apple silicon, use an arm64 Python installation.
+Use Python 3.11 or later and a GPU. Linux and Windows systems with NVIDIA GPUs use Vulkan for rendering and NVENC for video encoding. macOS uses Metal and VideoToolbox; on Apple silicon, use an arm64 Python installation.
 
 Install from [PyPI](https://pypi.org/project/proteinmotion/) into your Python environment:
 
@@ -75,22 +75,39 @@ class MyMovie(ProteinScene):
 
 Use a structure file and residue selection that match your protein. Residue ranges use inclusive PDB author numbers. Coordinates are in ångströms; angles are in radians. Animations in one `play()` call run together. Successive calls run in sequence.
 
-## Render with Studio
+## Choose a render mode
 
-Studio is included in version 0.13.0 and later. It adds classic cartoons, molecular
-surfaces, four lighting presets, three materials, ambient occlusion, and film effects.
+This checkout uses one Rust GPU engine for three modes. Install a recent stable Rust toolchain and run `python -m pip install -e '.[preview]'` from the repository root. A matching binary wheel includes the extension.
+
+| Mode | Use it for | GPU work |
+| --- | --- | --- |
+| Preview | Timing, framing, labels and draft movies | Coarser curves and surfaces, simple shading |
+| Base | Everyday stills and exports, the default | Multisampled rasterization, Studio lighting, ambient occlusion and film effects |
+| Cinematic | Focus pulls, depth of field and soft shadows | Hardware ray queries, lens sampling, indirect light and denoising |
 
 ```bash
-proteinmotion render my-movie/film.py ProteinMovie --renderer studio \
-  --lighting soft --material medium --effects film --fps 60 -o studio.mp4
+proteinmotion doctor
+proteinmotion inspect examples/trace_heme.py --times 0 2 4 5.5 -o review.png
+proteinmotion preview examples/trace_heme.py
+proteinmotion render examples/trace_heme.py --mode preview -o draft.mp4
+proteinmotion render examples/trace_heme.py --mode base --lighting soft --fps 60 -o base.mp4
+proteinmotion render examples/trace_heme.py --mode cinematic --samples 64 --bounces 2 -o film.mp4
 ```
 
-Store settings on a scene with `renderer = "studio"` and
-`look = StudioLook(lighting="soft", material="medium", effects="clean")` to share
-them across interactive preview, stills, and video. The native renderer remains
-the default. See the [Studio guide and rendered examples](https://pdpppd.github.io/proteinmotion/docs/studio/).
+`inspect` writes a timestamped PNG and matching JSON report in one process without a window. Preview CLI output defaults to a 640-pixel long edge and up to 15 fps for draft movies. The [heme example](examples/trace_heme.py) opts into Cinematic for its focus pull. Use `renderer="base"` on a scene to share `StudioLook` settings across exports. Existing `studio` and `trace` scene names select Base and Cinematic. See [render modes and settings](docs/rendering.md).
 
-### New in 0.15
+## Studio looks in Base
+
+```python
+from proteinmotion import StudioLook
+
+look = StudioLook(lighting="soft", material="medium", effects="clean")
+scene.render("film.mp4", renderer="base", look=look)
+```
+
+See the [Studio guide](docs/studio.md) for lighting, materials and effects.
+
+## New in 0.15
 
 - **Cα-only morphs:** `StructureMorph` animates coarse models and predicted folding pathways that contain only Cα atoms. Each residue turns with its neighbours, consecutive Cα atoms keep their 3.8 Å spacing, and secondary structure comes from Cα geometry. `align=False` keeps structures that are already superposed in place. See [morphs](https://pdpppd.github.io/proteinmotion/docs/morphing/).
 - **Two traces on one plot:** `TimeSeriesPlot(show_value=False)` hides the cursor value of a second trace drawn on the same axes.
@@ -129,7 +146,7 @@ covers reusable styles, selection filters, independent timing, and migration det
 
 ## Render with Blender EEVEE
 
-EEVEE adds depth of field with focus on a protein, residue, or selected region. Install [Blender 4.5 or later](https://www.blender.org/download/) separately. EEVEE is included in Blender. The default native renderer uses the Python dependencies installed above.
+EEVEE supports lens focus on a protein, residue, or selected region. Install [Blender 4.5 or later](https://www.blender.org/download/) separately for this renderer.
 
 ```bash
 proteinmotion render my-movie/film.py ProteinMovie --renderer eevee --fps 60 -o film.mp4
@@ -157,7 +174,7 @@ The selected atoms define the focus point and follow the protein during motion. 
 - **Plots:** distance traces, live contact maps, sequence strips, and color legends synchronized with the movie.
 - **Density:** MRC/CCP4 maps, animated contours, and moving slices, with map coordinates preserved.
 - **Labels:** text writing and erasing, amino acid and nucleotide names, and callout lines that connect labels to selected regions.
-- **Rendering:** native GPU rendering, Studio lighting/materials/film effects, or Blender EEVEE with depth of field.
+- **Rendering:** Rust Preview, Base and Cinematic modes, plus optional Blender EEVEE.
 - **Cutaways and depth tunnels:** open a window onto a hidden selection that follows the camera, or drill a tunnel with a ring every 5 Å to show how deep it lies.
 - **Threading:** eased entrances of actual cartoon, ribbon, or ball-and-stick geometry, with the earlier glowing-wire mode available explicitly.
 - **Region tools:** camera focus, 3D sphere, box, or atom highlights, and selection by ligand, ion, residue name, or distance.

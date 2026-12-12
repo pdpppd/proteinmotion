@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import Search from "./Search";
-import { searchData } from "@/lib/content";
-import { referenceSearch } from "@/lib/reference";
-import { gallerySearch } from "@/lib/gallery";
 import { repo } from "@/lib/config";
 import { version } from "../package.json";
 export default function Header() {
@@ -36,19 +33,17 @@ export default function Header() {
           </Link>
           <Link
             href="/reference/"
-            className="text-sm text-muted transition hover:text-ink"
+            className="hidden text-sm text-muted transition hover:text-ink sm:block"
           >
             Reference
           </Link>
           <Link
             href="/gallery/"
-            className="hidden text-sm text-muted transition hover:text-ink sm:block"
+            className="text-sm font-medium text-accent transition hover:text-ink"
           >
             Gallery
           </Link>
-          <Search
-            items={[...searchData(), ...gallerySearch(), ...referenceSearch()]}
-          />
+          <Search />
           <a
             href={repo}
             aria-label="ProteinMotion on GitHub"

@@ -25,7 +25,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class SynchronizedPlots(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="studio", material="medium", effects="subtle")
 
     def construct(self):

@@ -52,6 +52,57 @@ _TUNNEL_SIDES = 72
 _TUNNEL_SEGMENTS = 64
 
 
+def camera_data(camera, aspect, background, reversed_z):
+    """Pack the shared raster camera with its cutaway lens and lighting basis."""
+    # struct Camera in molecule.wgsl, 56 float32. Distances are in Å.
+    #   [0:16]  view-projection matrix, transposed because WGSL stores matrices by column
+    #   [16:20] eye position, fog start distance
+    #   [20:24] background RGB, fog end distance
+    #   [24:28] depth cue strength, cutaway rim color RGB
+    #   [28:32] cutaway target center, radius kept around it for atoms, bonds and meshes
+    #   [32:36] cutaway opening in [0, 1], window radius at the target, edge softness, depth band
+    #   [36:40] radius kept around the target for cartoons, ribbons, bases and surfaces
+    #   [40:44] tunnel mode, outer-surface distance from the target, wall opacity, ring spacing
+    #   [44:48] tunnel direction from the target
+    #   [48:56] camera right and up vectors, for lights that follow the view
+    u = np.zeros(56, np.float32)
+    vp = camera.matrix(aspect)
+    if reversed_z:
+        # Replace clip z by w − z, so the depth after division becomes 1 − depth.
+        flip = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 1], [0, 0, 0, 1]], float)
+        vp = flip @ vp
+    u[:16] = vp.T.ravel()
+    # Camera basis, for lights that follow the view.
+    forward = camera.target - camera.eye
+    forward /= max(np.linalg.norm(forward), 1e-9)
+    # Right is perpendicular to world up (+y). Looking straight up or down, fall back to +x.
+    right = np.cross(forward, [0.0, 1.0, 0.0])
+    right = right / np.linalg.norm(right) if np.linalg.norm(right) > 1e-6 else np.array([1.0, 0, 0])
+    u[48:51], u[52:55] = right, np.cross(right, forward)
+    # Fog runs from just in front of the molecule's bounding sphere to past its far side.
+    # EEVEE uses the same range.
+    u[16:20] = [*camera.eye, camera.distance - camera.radius * 1.05]
+    u[20:24] = [*background, camera.distance + camera.radius * 1.5]
+    u[24] = camera.depth_cue
+    cutaway = camera.cutaway_geometry()
+    if cutaway is not None:
+        center, keep, window, outer, axis = cutaway
+        u[44:47] = axis
+        u[25:28] = camera.cutaway_rim
+        u[28:32] = [*center, keep]
+        u[32:36] = [camera.cutaway_opening, window, camera.cutaway_softness, camera.cutaway_band]
+        u[36] = keep * camera.cutaway_surface_keep
+        u[40:44] = [float(camera.cutaway_tunnel), outer, camera.cutaway_wall, camera.cutaway_rings]
+    # Draw a tunnel wall only when the tunnel reaches more than 1 Å past the radius where
+    # surfaces stop being carved.
+    tunnel_wall = (
+        cutaway is not None
+        and camera.cutaway_tunnel
+        and cutaway[3] > cutaway[1] * camera.cutaway_surface_keep + 1
+    )
+    return u, vp, cutaway is not None, tunnel_wall
+
+
 class _MoleculeGPU:
     """GPU buffers and bind groups for one molecule, reused from frame to frame.
 
@@ -801,53 +852,9 @@ class Renderer:
         """
         camera.update_tracking()
         d = self.device
-        # struct Camera in molecule.wgsl, 56 float32. Distances are in Å.
-        #   [0:16]  view-projection matrix, transposed because WGSL stores matrices by column
-        #   [16:20] eye position, fog start distance
-        #   [20:24] background RGB, fog end distance
-        #   [24:28] depth cue strength, cutaway rim color RGB
-        #   [28:32] cutaway target center, radius kept around it for atoms, bonds and meshes
-        #   [32:36] cutaway opening in [0, 1], window radius at the target, edge softness, depth band
-        #   [36:40] radius kept around the target for cartoons, ribbons, bases and surfaces
-        #   [40:44] tunnel mode, outer-surface distance from the target, wall opacity, ring spacing
-        #   [44:48] tunnel direction from the target
-        #   [48:56] camera right and up vectors, for lights that follow the view
-        u = np.zeros(56, np.float32)
-        self._last_vp = camera.matrix(self.width / self.height)
-        if self.REVERSED_Z:
-            # Replace clip z by w − z, so the depth after division becomes 1 − depth.
-            flip = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 1], [0, 0, 0, 1]], float)
-            self._last_vp = flip @ self._last_vp
         self._last_camera = camera
-        u[:16] = self._last_vp.T.ravel()
-        # Camera basis, for lights that follow the view.
-        forward = camera.target - camera.eye
-        forward /= max(np.linalg.norm(forward), 1e-9)
-        # Right is perpendicular to world up (+y). Looking straight up or down, fall back to +x.
-        right = np.cross(forward, [0.0, 1.0, 0.0])
-        right = right / np.linalg.norm(right) if np.linalg.norm(right) > 1e-6 else np.array([1.0, 0, 0])
-        u[48:51], u[52:55] = right, np.cross(right, forward)
-        # Fog runs from just in front of the molecule's bounding sphere to past its far side.
-        # EEVEE uses the same range.
-        u[16:20] = [*camera.eye, camera.distance - camera.radius * 1.05]
-        u[20:24] = [*background, camera.distance + camera.radius * 1.5]
-        u[24] = camera.depth_cue
-        cutaway = camera.cutaway_geometry()
-        self.cutaway_open = cutaway is not None
-        if cutaway is not None:
-            center, keep, window, outer, axis = cutaway
-            u[44:47] = axis
-            u[25:28] = camera.cutaway_rim
-            u[28:32] = [*center, keep]
-            u[32:36] = [camera.cutaway_opening, window, camera.cutaway_softness, camera.cutaway_band]
-            u[36] = keep * camera.cutaway_surface_keep
-            u[40:44] = [float(camera.cutaway_tunnel), outer, camera.cutaway_wall, camera.cutaway_rings]
-        # Draw a tunnel wall only when the tunnel reaches more than 1 Å past the radius where
-        # surfaces stop being carved.
-        self.tunnel_wall = (
-            cutaway is not None
-            and camera.cutaway_tunnel
-            and cutaway[3] > cutaway[1] * camera.cutaway_surface_keep + 1
+        u, self._last_vp, self.cutaway_open, self.tunnel_wall = camera_data(
+            camera, self.width / self.height, background, self.REVERSED_Z
         )
         d.queue.write_buffer(self.camera_buffer, 0, u)
 

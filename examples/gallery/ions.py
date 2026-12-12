@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class CalciumSites(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="studio", material="medium", effects="subtle")
 
     def construct(self):

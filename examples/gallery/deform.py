@@ -25,7 +25,7 @@ def twist(xyz):
 
 
 class Deformation(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="studio", material="medium", effects="subtle")
 
     def construct(self):

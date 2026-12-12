@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 class Cutaway(ProteinScene):
-    renderer = "studio"
+    renderer = "base"
     look = StudioLook(lighting="dramatic", material="medium", effects="subtle")
 
     def construct(self):

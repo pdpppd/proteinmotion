@@ -13,8 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from proteinmotion import Colorize, Protein, ProteinScene, StudioLook
-from proteinmotion.studio import StudioRenderer
+from proteinmotion import Colorize, Protein, ProteinScene, RustRenderer, StudioLook
 
 STRUCTURE = Path(__file__).resolve().parents[1] / "examples/data/1ubq.cif"
 
@@ -46,7 +45,7 @@ def test_studio_frame_repeats_with_fresh_and_reused_renderers(msaa):
     assert np.mean((red > green + 40) & (red > blue + 40)) > 0.01  # the cartoon is red
     np.testing.assert_array_equal(scene.render_frame(end), first)
     size = scene.width, scene.height
-    with StudioRenderer(*size, msaa=msaa, supersampling=scene._supersampling(), look=scene.look) as renderer:
+    with RustRenderer(*size, mode="base", msaa=msaa, look=scene.look) as renderer:
         # Earlier frames leave other contents in the renderer's targets and caches.
         for time in (0.0, 1.2, end, 0.6, end):
             image = scene.render_frame(time, renderer=renderer)

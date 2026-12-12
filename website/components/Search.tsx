@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/config";
 import Link from "next/link";
 import {
   Cross2Icon,
@@ -7,11 +8,29 @@ import {
   ArrowRightIcon,
 } from "@radix-ui/react-icons";
 type Item = { title: string; href: string; description: string; text: string };
-export default function Search({ items }: { items: Item[] }) {
+export default function Search() {
+  const [items, setItems] = useState<Item[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [requested, setRequested] = useState(false);
+  useEffect(() => {
+    if (!requested || items.length) return;
+    const controller = new AbortController();
+    fetch(asset("search-index.json"), { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.json();
+      })
+      .then(setItems)
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [requested, items.length]);
   const modal = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const open = () => {
     setQuery("");
+    setRequested(true);
     modal.current?.showModal();
   };
   const close = () => modal.current?.close();
@@ -64,6 +83,10 @@ export default function Search({ items }: { items: Item[] }) {
       </button>
       <dialog
         ref={modal}
+        onClose={() => {
+          setFailed(false);
+          setRequested(false);
+        }}
         aria-labelledby="search-title"
         className="search-dialog"
         onClick={(e) => {
@@ -97,11 +120,15 @@ export default function Search({ items }: { items: Item[] }) {
         </div>
         <div className="max-h-[60dvh] overflow-y-auto p-2">
           <p className="px-3 py-2 text-xs text-muted" role="status">
-            {terms.length
-              ? `${results.length} matching pages`
-              : "Browse the documentation"}
+            {failed
+              ? "Search could not load. Reopen the dialog to retry."
+              : !items.length
+                ? "Loading search…"
+                : terms.length
+                  ? `${results.length} matching pages`
+                  : "Browse the documentation"}
           </p>
-          {results.length ? (
+          {!items.length ? null : results.length ? (
             results.map((item) => (
               <Link
                 onClick={close}

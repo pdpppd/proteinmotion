@@ -24,8 +24,7 @@ export const guides = [
     file: "getting-started.md",
     title: "Get started",
     group: "START HERE",
-    description:
-      "Install on macOS or Windows with NVIDIA graphics and render a video.",
+    description: "Install on macOS, Linux or Windows and render a video.",
   },
   {
     slug: "agent-skill",
@@ -45,10 +44,10 @@ export const guides = [
   {
     slug: "studio",
     file: "studio.md",
-    title: "Studio renderer",
+    title: "Base lighting and materials",
     group: "AUTHORING",
     description:
-      "Lighting, materials, film effects, and interactive Studio preview.",
+      "Lighting presets, materials and film effects in the Rust Base renderer.",
   },
   {
     slug: "scenes",

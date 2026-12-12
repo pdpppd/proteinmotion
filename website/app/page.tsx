@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowRightIcon, GitHubLogoIcon } from "@radix-ui/react-icons";
+import { ArrowRightIcon, PlayIcon } from "@radix-ui/react-icons";
 import HeroPlayer from "@/components/HeroPlayer";
 import { codeHTML } from "@/lib/content";
-import { pypi, repo } from "@/lib/config";
+import { pypi } from "@/lib/config";
 const snippet = `class MyFilm(ProteinScene):
     def construct(self):
         p = Protein.from_file("protein.cif").cartoon()
@@ -17,83 +17,86 @@ const snippet = `class MyFilm(ProteinScene):
 export default function Home() {
   return (
     <main id="main" className="mx-auto max-w-[1400px] px-5 md:px-10">
-      <section className="grid items-center gap-12 pb-14 pt-12 lg:grid-cols-[.85fr_1.15fr] lg:gap-14 lg:pb-20 lg:pt-20">
+      <section className="grid items-center gap-6 pb-10 pt-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-14 lg:gap-y-6 lg:pb-20 lg:pt-20">
         <div className="min-w-0">
-          <h1 className="max-w-lg text-[2.7rem] font-medium leading-[1.05] tracking-[-.055em] sm:text-[3.7rem]">
+          <h1 className="max-w-lg text-[2.25rem] font-medium leading-[1.05] tracking-[-.055em] sm:text-[3.7rem]">
             Molecular animation <br />
             <span className="text-muted">in Python</span>
           </h1>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-muted">
-            Animate proteins, DNA, and RNA from a structure or trajectory. Add
-            motion and labels, then export a video. Render cartoons, nucleotide
-            bases, ball-and-stick models, and molecular surfaces.
+          <p className="mt-5 max-w-md text-base sm:text-[17px] leading-relaxed text-muted">
+            Animate proteins, DNA and RNA from real structures and trajectories.
+            Direct the camera, reveal a binding site and track residues with
+            callouts. One Rust renderer takes the scene from a quick draft to a
+            ray-traced film.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/docs/getting-started/" className="button-primary">
+          <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+            <Link href="/gallery/" className="button-primary max-sm:px-3">
+              <PlayIcon /> Explore the gallery
+            </Link>
+            <Link
+              href="/docs/getting-started/#install-the-rust-renderer"
+              className="button-secondary max-sm:px-3"
+            >
               Get started <ArrowRightIcon />
             </Link>
-            <a href={repo} className="button-secondary">
-              <GitHubLogoIcon /> View source
-            </a>
           </div>
-          <div className="code-block mt-6 flex max-w-md items-center gap-2 px-4 py-3">
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <HeroPlayer />
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <div className="code-block flex max-w-md items-center gap-2 px-4 py-3">
             <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-xs">
-              python -m pip install proteinmotion
+              git clone https://github.com/pdpppd/proteinmotion.git
             </code>
             <button
               type="button"
               className="copy-code shrink-0"
-              aria-label="Copy installation command"
+              aria-label="Copy clone command"
             >
               Copy
             </button>
           </div>
           <p className="mt-3 max-w-md text-xs leading-6 text-muted">
-            Install from{" "}
-            <a href={pypi} className="text-accent underline underline-offset-4">
-              PyPI
-            </a>
-            , or use{" "}
+            The gallery uses the{" "}
             <Link
-              href="/docs/getting-started/#install-the-command-globally"
+              href="/docs/getting-started/#install-the-rust-renderer"
               className="text-accent underline underline-offset-4"
             >
-              pipx for a global command
+              source build
             </Link>
-            .
+            . The current{" "}
+            <a href={pypi} className="text-accent underline underline-offset-4">
+              PyPI release
+            </a>{" "}
+            predates the three render modes.
           </p>
           <p className="mt-5 font-mono text-[11px] text-muted">
-            Python 3.11+ · macOS · Windows + NVIDIA · MIT licensed
-          </p>
-          <p className="mt-3 max-w-md text-xs leading-6 text-muted">
-            GPU rendering on Apple silicon Macs and Windows PCs with NVIDIA
-            graphics. ProteinMotion detects your platform and selects rendering
-            and video encoding automatically.{" "}
-            <Link href="/docs/getting-started/" className="text-accent">
-              Platform setup <ArrowRightIcon className="inline" />
-            </Link>
+            Python 3.11+ · macOS · Linux · Windows · MIT
           </p>
         </div>
-        <HeroPlayer />
       </section>
       <section
-        aria-label="Capabilities"
-        className="grid grid-cols-2 gap-x-6 gap-y-6 border-y border-line py-7 md:grid-cols-4"
+        aria-label="Render modes"
+        className="grid gap-x-10 gap-y-6 border-y border-line py-8 md:grid-cols-3"
       >
         {[
           [
-            "Molecular representations",
-            "Cartoon, ribbon, atoms & surfaces",
+            "Preview",
+            "Check timing, labels and camera moves at 360p. Export a storyboard with timestamps and JSON for review.",
           ],
-          ["Animation", "Movement, color & transparency"],
-          ["Labels & measurements", "Residues, distances & interactions"],
-          ["States & trajectories", "NMR ensembles & MD playback"],
+          [
+            "Base",
+            "Render smooth cartoons and surfaces with studio lighting and 4× MSAA. Export H.264 with NVENC or VideoToolbox.",
+          ],
+          [
+            "Cinematic",
+            "Move the focus between atoms. Trace light, shadows and reflections on a GPU with Metal or Vulkan ray queries.",
+          ],
         ].map(([title, detail]) => (
           <div key={title}>
-            <h2 className="text-sm font-medium">{title}</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              {detail}
-            </p>
+            <h2 className="text-xl font-medium tracking-tight">{title}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">{detail}</p>
           </div>
         ))}
       </section>
@@ -168,9 +171,9 @@ export default function Home() {
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
           Set lens focus on selected residues and animate focus changes as the
-          camera moves. The homepage film uses EEVEE for helix close-ups,
-          transparent surroundings, and molecular surfaces. Install Blender
-          separately to render the scene.
+          camera moves. The separate calmodulin film uses EEVEE for helix
+          close-ups, transparent surroundings, and molecular surfaces. Install
+          Blender separately to render the scene.
         </p>
         <Link
           href="/docs/calmodulin-in-focus/"

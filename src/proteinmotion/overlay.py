@@ -231,7 +231,7 @@ class OverlayRenderer:
                 if root not in self.panels:
                     self.panels[root] = _PanelDrawing(self)
                 panel = self.panels[root]
-                panel.update(layout.triangles, root.opacity)
+                panel.update(np.ascontiguousarray(layout.triangles, np.float32), root.opacity)
                 panel_draws.append(panel)
             for index, leader in enumerate(layout.leaders):
                 key = (root, index)

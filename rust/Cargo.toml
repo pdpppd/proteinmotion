@@ -1,0 +1,27 @@
+[package]
+name = "proteinmotion-renderer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+license = "MIT"
+publish = false
+
+[lib]
+name = "_trace"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bytemuck = { version = "1.24", features = ["derive"] }
+glam = { version = "0.30", features = ["bytemuck"] }
+pollster = "0.4"
+pyo3 = { version = "0.27", features = ["abi3-py311"] }
+wgpu = { version = "29", default-features = false, features = ["std", "metal", "vulkan", "wgsl", "parking_lot"] }
+
+[dev-dependencies]
+naga = { version = "29", features = ["wgsl-in"] }
+
+[features]
+extension = ["pyo3/extension-module"]
+
+[profile.release]
+strip = true

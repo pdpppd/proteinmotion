@@ -96,7 +96,8 @@ const catalog = JSON.parse(
 const gallery = JSON.parse(
   await readFile("public/media/gallery/manifest.json", "utf8"),
 );
-for (const { id } of catalog.examples) {
+await mkdir(`${target}/gallery`, { recursive: true });
+for (const { id, compare, file } of catalog.examples) {
   const example = gallery[id];
   if (!example)
     throw new Error(
@@ -108,12 +109,31 @@ for (const { id } of catalog.examples) {
         `Gallery example ${id} is stale: ${file} changed. Run scripts/render_gallery.py --only ${id}.`,
       );
   }
-  for (const [file, expected] of [
-    [example.video, example.video_sha256],
-    [example.poster, example.poster_sha256],
-  ]) {
-    if ((await hash(`public/${file}`)) !== expected)
-      throw new Error(`Gallery asset changed or is incomplete: ${file}`);
+  const source = resolve("../examples/gallery", file);
+  if (
+    source !== resolve("..", example.source) ||
+    (await readFile(source, "utf8")).replace(/\r\n/g, "\n") !==
+      example.code.replace(/\r\n/g, "\n")
+  )
+    throw new Error(`Gallery source mismatch for ${id}`);
+  await copyFile(source, `${target}/gallery/${file.split("/").pop()}`);
+  const modes = compare ? ["preview", "base", "cinematic"] : ["base"];
+  for (const mode of modes) {
+    const clip = compare ? example.variants?.[mode] : example;
+    if (
+      !clip ||
+      clip.duration !== example.duration ||
+      Math.round(clip.duration * clip.fps) !== clip.frames ||
+      !clip.video.endsWith(`/${id}${compare ? "-" + mode : ""}.mp4`)
+    )
+      throw new Error(`Missing or mistimed ${mode} render for ${id}`);
+    for (const [path, expected] of [
+      [clip.video, clip.video_sha256],
+      [clip.poster, clip.poster_sha256],
+    ]) {
+      if ((await hash(`public/${path}`)) !== expected)
+        throw new Error(`Gallery asset changed or is incomplete: ${path}`);
+    }
   }
 }
 console.log(`Checked ${catalog.examples.length} gallery examples.`);
