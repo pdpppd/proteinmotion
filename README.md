@@ -12,7 +12,7 @@ ProteinMotion is a Python package for animating proteins, DNA, and RNA. Load a s
 
 [![Beneath the kinase lid, PDB 1AKE](https://pdpppd.github.io/proteinmotion/media/gallery/lid-window-cinematic.jpg)](https://pdpppd.github.io/proteinmotion/gallery/)
 
-**[Explore the film gallery](https://pdpppd.github.io/proteinmotion/gallery/)**. Switch between Preview, Base and Cinematic on six matching timelines, including a 20-second [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals). Browse 29 more films and 39 technique examples and download the Python scenes. These modes require the [Rust source build](https://pdpppd.github.io/proteinmotion/docs/getting-started/#install-the-rust-renderer).
+**[Explore the film gallery](https://pdpppd.github.io/proteinmotion/gallery/)**. Switch between Preview, Base and Cinematic on six matching timelines, including a 20-second [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals). Browse 29 more films and 39 technique examples and download the Python scenes. The [PyPI wheels](https://pypi.org/project/proteinmotion/) include all three modes.
 
 The [calmodulin and troponin C demo](https://pdpppd.github.io/proteinmotion/docs/showcase/) also covers NMR conformations, backbone morphing, distance measurements, and interaction highlights.
 
@@ -23,7 +23,7 @@ Use Python 3.11 or later and a GPU. Linux and Windows systems with NVIDIA GPUs u
 Install from [PyPI](https://pypi.org/project/proteinmotion/) into your Python environment:
 
 ```bash
-python -m pip install proteinmotion
+python -m pip install --upgrade "proteinmotion>=0.16.0"
 proteinmotion doctor --check-encoders
 ```
 
@@ -77,7 +77,7 @@ Use a structure file and residue selection that match your protein. Residue rang
 
 ## Choose a render mode
 
-This checkout uses one Rust GPU engine for three modes. Install a recent stable Rust toolchain and run `python -m pip install -e '.[preview]'` from the repository root. A matching binary wheel includes the extension.
+ProteinMotion 0.16 ships one Rust GPU engine with three modes. Binary wheels cover Linux x86-64, Windows x64 and Apple silicon. Building from source requires a recent stable Rust toolchain with Cargo.
 
 | Mode | Use it for | GPU work |
 | --- | --- | --- |
@@ -87,14 +87,13 @@ This checkout uses one Rust GPU engine for three modes. Install a recent stable 
 
 ```bash
 proteinmotion doctor
-proteinmotion inspect examples/trace_heme.py --times 0 2 4 5.5 -o review.png
-proteinmotion preview examples/trace_heme.py
-proteinmotion render examples/trace_heme.py --mode preview -o draft.mp4
-proteinmotion render examples/trace_heme.py --mode base --lighting soft --fps 60 -o base.mp4
-proteinmotion render examples/trace_heme.py --mode cinematic --samples 64 --bounces 2 -o film.mp4
+proteinmotion inspect my-movie/film.py ProteinMovie --times 1 5 8 12 17 -o review.png
+proteinmotion render my-movie/film.py ProteinMovie --mode preview -o draft.mp4
+proteinmotion render my-movie/film.py ProteinMovie --mode base --lighting soft --fps 60 -o base.mp4
+proteinmotion render my-movie/film.py ProteinMovie --mode cinematic --samples 64 --bounces 2 -o film.mp4
 ```
 
-`inspect` writes a timestamped PNG and matching JSON report in one process without a window. Preview CLI output defaults to a 640-pixel long edge and up to 15 fps for draft movies. The [heme example](examples/trace_heme.py) opts into Cinematic for its focus pull. Use `renderer="base"` on a scene to share `StudioLook` settings across exports. Existing `studio` and `trace` scene names select Base and Cinematic. See [render modes and settings](docs/rendering.md).
+`inspect` writes a timestamped PNG and matching JSON report in one process without a window. Preview CLI output defaults to a 640-pixel long edge and up to 15 fps for draft movies. The [heme example](https://github.com/pdpppd/proteinmotion/blob/main/examples/trace_heme.py) opts into Cinematic for its focus pull. Use `renderer="base"` on a scene to share `StudioLook` settings across exports. Existing `studio` and `trace` scene names select Base and Cinematic. See [render modes and settings](https://pdpppd.github.io/proteinmotion/docs/rendering/).
 
 ## Studio looks in Base
 
@@ -105,9 +104,16 @@ look = StudioLook(lighting="soft", material="medium", effects="clean")
 scene.render("film.mp4", renderer="base", look=look)
 ```
 
-See the [Studio guide](docs/studio.md) for lighting, materials and effects.
+See the [Studio guide](https://pdpppd.github.io/proteinmotion/docs/studio/) for lighting, materials and effects.
 
-## New in 0.15
+## New in 0.16
+
+- Preview produces fast draft movies. `proteinmotion inspect` saves a contact sheet and JSON for headless review.
+- Base replaces Studio as the default export mode. Existing `studio` scenes use Base and `trace` scenes use Cinematic.
+- Cinematic adds ray-traced lighting and lens focus on GPUs with Metal or Vulkan ray queries. Use `camera.set_focus` or `FocusPull` to enable depth of field.
+- The updated [agent skill](https://pdpppd.github.io/proteinmotion/docs/agent-skill/) covers all three modes. Run `proteinmotion install-skill` to install it in Codex. Review any local changes before updating bundled skill files with `--force`.
+
+### New in 0.15
 
 - **Cα-only morphs:** `StructureMorph` animates coarse models and predicted folding pathways that contain only Cα atoms. Each residue turns with its neighbours, consecutive Cα atoms keep their 3.8 Å spacing, and secondary structure comes from Cα geometry. `align=False` keeps structures that are already superposed in place. See [morphs](https://pdpppd.github.io/proteinmotion/docs/morphing/).
 - **Two traces on one plot:** `TimeSeriesPlot(show_value=False)` hides the cursor value of a second trace drawn on the same axes.

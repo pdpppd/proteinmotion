@@ -1,4 +1,4 @@
 interface:
   display_name: "ProteinMotion Movies"
-  short_description: "Animate proteins, DNA, and RNA with ProteinMotion"
-  default_prompt: "Use $proteinmotion-movies to turn my protein, DNA, or RNA structure into an animated movie with labels and focused camera moves."
+  short_description: "Preview and render protein, DNA and RNA films on the GPU"
+  default_prompt: "Use $proteinmotion-movies to make a 20-second tour of my structure with a labeled cutaway, a preview sheet and a Cinematic focus pull."

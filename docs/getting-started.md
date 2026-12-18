@@ -6,20 +6,21 @@ The same scene scripts work on these platforms. Each render automatically detect
 
 ## Install the Rust renderer
 
-For the three render modes and the [film gallery](https://pdpppd.github.io/proteinmotion/gallery/), use the source checkout. The 0.15.0 release on PyPI predates these changes. Install Git, Python 3.11+ and stable Rust 1.87 or later. From a shell on macOS or Linux run
+Install [ProteinMotion from PyPI](https://pypi.org/project/proteinmotion/) with CPython 3.11 or later. Starting with 0.16.0, the Linux x86-64, Windows x64 and Apple silicon wheels include Preview, Base and Cinematic. Check `render_modes` in the doctor report for support on your GPU.
 
 ```bash
-git clone https://github.com/pdpppd/proteinmotion.git
-cd proteinmotion
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[preview]"
+python -m pip install --upgrade "proteinmotion>=0.16.0"
 proteinmotion doctor --check-encoders
-proteinmotion inspect examples/gallery/cyclase.py --times 1 6 10 16 -o shots.png
-proteinmotion render examples/gallery/cyclase.py --mode base --width 1280 --height 720 --fps 60 -o tour.mp4
+proteinmotion init tour
+proteinmotion inspect tour/film.py ProteinMovie --times 1 5 8 12 17 -o tour/shots.png
+proteinmotion render tour/film.py ProteinMovie --mode base --width 1280 --height 720 --fps 60 -o tour/film.mp4
 ```
 
-On Windows, use `py -3 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` in PowerShell in place of the two virtual environment commands. Use `--mode preview` for a rough movie and `--mode cinematic` for ray-traced lighting and depth of field. Rebuild after editing Rust or shader files with `python scripts/build_trace.py`.
+On Windows follow the [PowerShell instructions](#windows-and-nvidia-gpus). For a fast draft use `--mode preview`. Choose `--mode cinematic` for ray-traced lighting and set a focus target for depth of field. Headless inspection and draft movies work with the standard installation. Only the interactive preview window needs the `preview` extra.
+
+To run the [gallery](https://pdpppd.github.io/proteinmotion/gallery/) scenes with their bundled structure files, see [repository examples](#source-installation-and-repository-examples).
 
 ## Linux and NVIDIA GPUs
 
@@ -29,22 +30,12 @@ For a headless machine, use a working NVIDIA driver with Vulkan support. Check f
 export PROTEINMOTION_GPU_BACKEND=Vulkan
 export PROTEINMOTION_GPU_ADAPTER="TITAN RTX"
 proteinmotion doctor --check-encoders
-proteinmotion render examples/trace_heme.py --mode cinematic --codec h264_nvenc --width 1280 --height 720 --fps 30 -o heme.mp4
+proteinmotion render tour/film.py ProteinMovie --mode cinematic --codec h264_nvenc --width 1280 --height 720 --fps 30 -o tour/lighting.mp4
 ```
 
 Replace the adapter name with one from the doctor report. Confirm all three `render_modes` and the `h264_nvenc` encoder. The name filter selects the Vulkan adapter. NVENC uses CUDA device visibility, so on multi-GPU hosts use the CUDA device assigned by the scheduler. A name alone cannot distinguish identical cards. Cinematic needs hardware ray queries. Use Base or Preview if only those modes are available. The headless render and inspect commands need no desktop session.
 
 ## Install the release
-
-ProteinMotion is available on [PyPI](https://pypi.org/project/proteinmotion/). Install it into a virtual environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install proteinmotion
-proteinmotion --version
-proteinmotion doctor --check-encoders
-```
 
 ### Install the command globally
 
@@ -153,7 +144,16 @@ The CLI is also available as `python -m proteinmotion`.
 
 ## Source installation and repository examples
 
-For package development or the larger included examples:
+The [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals) reads its coordinates from `examples/data/1cjk.cif`. With the 0.16.0 wheel installed, get the matching example scripts and data with Git.
+
+```bash
+git clone --depth 1 --branch v0.16.0 https://github.com/pdpppd/proteinmotion.git
+cd proteinmotion
+proteinmotion inspect examples/gallery/cyclase.py --times 1 6 10 16 -o shots.png
+proteinmotion render examples/gallery/cyclase.py --mode base --width 1280 --height 720 --fps 60 -o tour.mp4
+```
+
+For package development or a platform without a matching wheel, install Git and a current stable Rust toolchain with Cargo (Rust 1.87 or later). To build the development version in a fresh directory use
 
 ```bash
 git clone https://github.com/pdpppd/proteinmotion.git
@@ -162,13 +162,13 @@ python -m pip install -e '.[dev,md,preview]'
 proteinmotion render examples/feature_showcase.py FeatureShowcase --fps 60 -o showcase.mp4
 ```
 
-See the [feature demo](showcase.md) or [NMR example](full-example.md). The repository contains the input structures for these examples. The release package includes the ubiquitin starter structure.
+After editing Rust or embedded shaders, rebuild with `python scripts/build_trace.py`. See the [feature demo](showcase.md) or [NMR example](full-example.md). The repository contains the input structures for these examples. The release package includes the ubiquitin starter structure.
 
 The [reference manual](https://pdpppd.github.io/proteinmotion/reference/) lists classes, functions, parameters, and methods by module.
 
 ## GPU ray tracing
 
-Run `proteinmotion doctor` and check `render_modes`. This checkout uses Base for fast shaded exports, Preview for interactive playback and headless inspection, and `--mode cinematic` for ray tracing. See [rendering](rendering.md) for source installation, depth of field, samples and lighting.
+Run `proteinmotion doctor` and check `render_modes`. ProteinMotion uses Base for fast shaded exports, Preview for interactive playback and headless inspection, and `--mode cinematic` for ray tracing. See [rendering](rendering.md) for depth of field, samples and lighting.
 
 ## Optional Blender EEVEE renderer
 

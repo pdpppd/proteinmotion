@@ -1,6 +1,6 @@
 # Cutaways, depth tunnels, and threading
 
-Requires ProteinMotion 0.13.0 or later. Cutaways, tunnels, fog, and wire glow render in the native renderer, Studio, and EEVEE.
+Check the cutaway opening, trajectory and label placement with Preview. Verify the wall, opacity and lighting in the intended export mode. See the [cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals) for a pullback through a cutaway.
 
 ## Reveal a hidden selection
 

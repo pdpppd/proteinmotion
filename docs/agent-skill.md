@@ -1,10 +1,10 @@
 # Use with an AI agent
 
-The ProteinMotion Movies skill provides instructions for creating protein videos. It covers scene timing, representations, residue colors, labels, camera movement, trajectories, morphs, and interaction measurements. It includes a starter script and a ubiquitin structure.
+The ProteinMotion Movies skill helps an agent create and review molecular videos. From 0.16.0 it uses headless Preview sheets for fast iteration, Base for shaded exports and Cinematic for ray-traced light and focus pulls. It covers scene timing, representations, residue colors, labels, camera movement, trajectories, morphs, and interaction measurements. It includes a starter script and a ubiquitin structure.
 
 Use the skill with an AI agent that can read local files and run Python commands. Agents with skill support can load it from their skills directory. Other agents can read `SKILL.md` directly.
 
-[Skill source](https://github.com/pdpppd/proteinmotion/tree/main/skills/proteinmotion-movies)
+[Skill source](https://github.com/pdpppd/proteinmotion/tree/main/skills/proteinmotion-movies) · [Download the 0.16.0 skill ZIP](https://github.com/pdpppd/proteinmotion/releases/download/v0.16.0/proteinmotion-movies-0.16.0.zip)
 
 ## Install the skill
 
@@ -30,7 +30,14 @@ Start a new Codex conversation, then use `$proteinmotion-movies` in your request
 
 ### Update an existing installation
 
-Repeating the install command preserves identical files. If bundled files have changed locally, review them before replacing them with `--force`:
+Upgrading the Python package updates the bundled skill. Refresh the installed copy separately. Review any edits to bundled files before using `--force`. For a pip installation and the default Codex location use
+
+```bash
+python -m pip install --upgrade "proteinmotion>=0.16.0"
+proteinmotion install-skill --force
+```
+
+For another destination pass its existing path.
 
 ```bash
 proteinmotion install-skill --path /path/to/skills/proteinmotion-movies --force
@@ -42,7 +49,11 @@ The installer keeps additional files you have added to the folder.
 
 Give the agent the input file paths and the feature you want to show. Include chain IDs, residue numbers, duration, and output size when relevant. Ask for both the video and its Python script.
 
-Example requests:
+For example, ask for a review before an expensive render.
+
+> Use $proteinmotion-movies to make a 20-second tour. Show a Preview contact sheet and check callouts at the cutaway. Render the final movie in Cinematic with a focus pull toward the ligand.
+
+Other examples include these requests.
 
 > Use the ProteinMotion Movies skill to make a 15-second video from my PDB file. Show a cartoon, highlight chain A residues 35–48, add a label, then switch to ball-and-stick.
 
@@ -59,6 +70,8 @@ The skill instructs the agent to inspect the input structure, write a scene, ren
 | File | Purpose |
 |---|---|
 | `SKILL.md` | Setup, scene creation, rendering, and review instructions |
+| `references/rendering.md` | GPU selection, Preview, Base, Cinematic, focus and encoding |
+| `references/torsions-and-secondary-structure.md` | Torsion angles, Ramachandran plots and DSSP |
 | `references/animation.md` | Timing, styling, trajectories, and morphs |
 | `references/ligands-and-side-chains.md` | Ligands, ions, side chains, and binding-site storyboards |
 | `references/cutaways-and-threading.md` | Cutaways, depth tunnels, and threading animations |

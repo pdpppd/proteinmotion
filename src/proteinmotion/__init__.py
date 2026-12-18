@@ -59,7 +59,7 @@ from .torsions import RotateTorsions, SetTorsions, TorsionAngles, TorsionMarker
 from .trace import RustRenderer, TraceOptions, TraceRenderer
 from .trajectory import Trajectory
 
-__version__ = "0.15.0"
+__version__ = "0.16.0"
 __all__ = [
     "AnimationGroup",
     "MolecularStyle",

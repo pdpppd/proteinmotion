@@ -2,7 +2,7 @@
 
 ## Timeline invariants
 
-`ProteinScene` snapshots objects on `add` and the camera on the first `play`/`wait`. Each animation binds to the preceding endpoint; the compiled timeline can be sought forward or backward. Avoid direct mutations after those snapshots. A `play` rejects concurrent writers to the same property: combine camera `.orbit(...).zoom(...)` in one builder, but sequence it with `Focus`, which also owns the camera channel. Separate color/opacity selections may run concurrently when they do not overlap.
+`ProteinScene` snapshots objects on `add` and the camera on the first `play`/`wait`. Each animation binds to the preceding endpoint; the compiled timeline can be sought forward or backward. Ordinary setters are recorded at the current authoring time. Use an animation for a smooth transition and avoid editing arrays in place. A `play` rejects concurrent writers to the same property: combine camera `.orbit(...).zoom(...)` in one builder, but sequence it with `Focus`, which also owns the camera channel. Separate color/opacity selections may run concurrently when they do not overlap.
 
 ```python
 self.play(Rotate(p, 0.6), run_time=2)
@@ -70,6 +70,8 @@ self.play(Morph(p, rest, align=False), run_time=2)
 `Morph(p, other_protein)` requires matching atom identities, or an explicit map covering every source atom. Raw coordinate arrays must follow source atom order. These operations retain topology; use `BackboneMorph` for different protein or nucleic-acid topologies. DNA/RNA alignment uses C1′ anchors.
 
 ## Two structures of the same protein
+
+For Cα-only models, `StructureMorph` estimates residue orientations from the trace. Use `align=False` to preserve already superposed endpoints. Treat inferred secondary structure and interpolated frames as approximations.
 
 Use `StructureMorph` for two experimental states of one protein (apo/holo, T/R, open/closed), even when files differ in chains, missing residues, ligands, or atoms:
 

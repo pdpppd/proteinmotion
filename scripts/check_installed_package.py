@@ -7,6 +7,7 @@ Pass --render on a native GPU to verify a short actual movie and all decoded fra
 import argparse
 import importlib.metadata
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,7 @@ def main():
         "_skill/SKILL.md",
         "_skill/agents/openai.yaml",
         "_skill/references/animation.md",
+        "_skill/references/rendering.md",
         "_skill/references/data-visualization.md",
         "_skill/references/nucleic-acids.md",
         "_skill/references/annotations-and-interactions.md",
@@ -79,11 +81,37 @@ def main():
             subprocess.run([sys.executable, "-I", "-m", "proteinmotion", *command], cwd=work, check=True)
         scene = load_scene(movie / "film.py", "ProteinMovie", width=640, height=360, fps=30).build()
         assert 15 < scene.duration < 30
-        assert (skill / "SKILL.md").is_file()
+        instructions = (skill / "SKILL.md").read_text(encoding="utf-8")
+        for link in re.findall(r"\]\(((?:references|assets)/[^)]+)\)", instructions):
+            assert (skill / link).is_file(), f"Installed skill has a broken link: {link}"
         if args.render:
             import av
 
             subprocess.run([sys.executable, "-I", "-m", "proteinmotion", "doctor"], cwd=work, check=True)
+            sheet = work / "review.png"
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-m",
+                    "proteinmotion",
+                    "inspect",
+                    str(movie / "film.py"),
+                    "ProteinMovie",
+                    "--times",
+                    "1",
+                    "5",
+                    "8",
+                    "-o",
+                    str(sheet),
+                ],
+                cwd=work,
+                check=True,
+            )
+            review = json.loads(sheet.with_suffix(".json").read_text(encoding="utf-8"))
+            assert sheet.is_file() and review["mode"] == "preview"
+            assert [frame["time"] for frame in review["frames"]] == [1, 5, 8]
+            assert all(not frame["uniform"] for frame in review["frames"])
             # The first seconds exercise molecule shaders, vector text, fonts and encoding.
             scene.duration = 2
             output = work / "installed.mp4"

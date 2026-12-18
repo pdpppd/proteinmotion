@@ -50,29 +50,22 @@ export default function Home() {
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <div className="code-block flex max-w-md items-center gap-2 py-2 pl-3 pr-1 sm:pl-4">
             <code className="min-w-0 flex-1 text-xs leading-5 wrap-anywhere">
-              git clone https://github.com/pdpppd/proteinmotion.git
+              python -m pip install --upgrade proteinmotion
             </code>
             <button
               type="button"
               className="copy-code shrink-0"
-              aria-label="Copy clone command"
+              aria-label="Copy install command"
             >
               Copy
             </button>
           </div>
           <p className="mt-3 max-w-md text-xs leading-6 text-muted">
-            The gallery uses the{" "}
-            <Link
-              href="/docs/getting-started/#install-the-rust-renderer"
-              className="text-accent underline underline-offset-4"
-            >
-              source build
-            </Link>
-            . The current{" "}
+            The{" "}
             <a href={pypi} className="text-accent underline underline-offset-4">
-              PyPI release
+              PyPI wheels
             </a>{" "}
-            predates the three render modes.
+            include all three modes. Cinematic needs a GPU with ray queries.
           </p>
           <p className="mt-5 font-mono text-[11px] text-muted">
             Python 3.11+ · macOS · Linux · Windows · MIT
