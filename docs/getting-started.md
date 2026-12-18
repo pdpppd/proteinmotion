@@ -6,12 +6,12 @@ The same scene scripts work on these platforms. Each render automatically detect
 
 ## Install the Rust renderer
 
-Install [ProteinMotion from PyPI](https://pypi.org/project/proteinmotion/) with CPython 3.11 or later. Starting with 0.16.0, the Linux x86-64, Windows x64 and Apple silicon wheels include Preview, Base and Cinematic. Check `render_modes` in the doctor report for support on your GPU.
+Install [ProteinMotion from PyPI](https://pypi.org/project/proteinmotion/) with CPython 3.11 or later. Starting with 0.16.1, the Linux x86-64, Windows x64 and Apple silicon wheels include Preview, Base and Cinematic. Check `render_modes` in the doctor report for support on your GPU.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade "proteinmotion>=0.16.0"
+python -m pip install --upgrade "proteinmotion>=0.16.1"
 proteinmotion doctor --check-encoders
 proteinmotion init tour
 proteinmotion inspect tour/film.py ProteinMovie --times 1 5 8 12 17 -o tour/shots.png
@@ -144,10 +144,10 @@ The CLI is also available as `python -m proteinmotion`.
 
 ## Source installation and repository examples
 
-The [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals) reads its coordinates from `examples/data/1cjk.cif`. With the 0.16.0 wheel installed, get the matching example scripts and data with Git.
+The [adenylyl cyclase tour](https://pdpppd.github.io/proteinmotion/gallery/#two-metals) reads its coordinates from `examples/data/1cjk.cif`. With the 0.16.1 wheel installed, get the matching example scripts and data with Git.
 
 ```bash
-git clone --depth 1 --branch v0.16.0 https://github.com/pdpppd/proteinmotion.git
+git clone --depth 1 --branch v0.16.1 https://github.com/pdpppd/proteinmotion.git
 cd proteinmotion
 proteinmotion inspect examples/gallery/cyclase.py --times 1 6 10 16 -o shots.png
 proteinmotion render examples/gallery/cyclase.py --mode base --width 1280 --height 720 --fps 60 -o tour.mp4

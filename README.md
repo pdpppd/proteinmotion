@@ -23,7 +23,7 @@ Use Python 3.11 or later and a GPU. Linux and Windows systems with NVIDIA GPUs u
 Install from [PyPI](https://pypi.org/project/proteinmotion/) into your Python environment:
 
 ```bash
-python -m pip install --upgrade "proteinmotion>=0.16.0"
+python -m pip install --upgrade "proteinmotion>=0.16.1"
 proteinmotion doctor --check-encoders
 ```
 

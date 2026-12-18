@@ -1,10 +1,10 @@
 # Use with an AI agent
 
-The ProteinMotion Movies skill helps an agent create and review molecular videos. From 0.16.0 it uses headless Preview sheets for fast iteration, Base for shaded exports and Cinematic for ray-traced light and focus pulls. It covers scene timing, representations, residue colors, labels, camera movement, trajectories, morphs, and interaction measurements. It includes a starter script and a ubiquitin structure.
+The ProteinMotion Movies skill helps an agent create and review molecular videos. From 0.16.1 it uses headless Preview sheets for fast iteration, Base for shaded exports and Cinematic for ray-traced light and focus pulls. It covers scene timing, representations, residue colors, labels, camera movement, trajectories, morphs, and interaction measurements. It includes a starter script and a ubiquitin structure.
 
 Use the skill with an AI agent that can read local files and run Python commands. Agents with skill support can load it from their skills directory. Other agents can read `SKILL.md` directly.
 
-[Skill source](https://github.com/pdpppd/proteinmotion/tree/main/skills/proteinmotion-movies) · [Download the 0.16.0 skill ZIP](https://github.com/pdpppd/proteinmotion/releases/download/v0.16.0/proteinmotion-movies-0.16.0.zip)
+[Skill source](https://github.com/pdpppd/proteinmotion/tree/main/skills/proteinmotion-movies) · [Download the 0.16.1 skill ZIP](https://github.com/pdpppd/proteinmotion/releases/download/v0.16.1/proteinmotion-movies-0.16.1.zip)
 
 ## Install the skill
 
@@ -33,7 +33,7 @@ Start a new Codex conversation, then use `$proteinmotion-movies` in your request
 Upgrading the Python package updates the bundled skill. Refresh the installed copy separately. Review any edits to bundled files before using `--force`. For a pip installation and the default Codex location use
 
 ```bash
-python -m pip install --upgrade "proteinmotion>=0.16.0"
+python -m pip install --upgrade "proteinmotion>=0.16.1"
 proteinmotion install-skill --force
 ```
 

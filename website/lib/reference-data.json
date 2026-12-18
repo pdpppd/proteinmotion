@@ -1,5 +1,5 @@
 {
-  "version": "0.16.0",
+  "version": "0.16.1",
   "exports": [
     "AnimationGroup",
     "MolecularStyle",
@@ -22077,7 +22077,7 @@
   "dependencies": {
     "docs/reference/catalog.json": "165b45840eb8e2299d1049b45ed4c73d6150c412e2a66d53e98ba3c49a937e37",
     "scripts/build_reference.py": "a50a8ba9cbfb80c7e1ccbcb39351b1f52d57d4aa9af559a08dab9fca7ea4b8ed",
-    "src/proteinmotion/__init__.py": "6df3f805140f737a4baa6c4a410605e36262ead4da9977d1a59b975710c75d05",
+    "src/proteinmotion/__init__.py": "f505dedf86212e3be91eb58a11dd36374b63b0aa60428d60f6d54b6cdab37567",
     "src/proteinmotion/animation.py": "8e9a8a79643d9f047fed475865a4554b8c21ca071fae228a37ba78cf34f6dac6",
     "src/proteinmotion/annotations.py": "075b12875286c43db59d0288df5f1efceef80e16d103af091681f9c7d456e201",
     "src/proteinmotion/backbone.py": "0f6035cadef931ff286abbfa38d73d4ad49cd50748f36c3dddeab027177b65e8",

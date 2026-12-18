@@ -20,8 +20,11 @@ concurrency:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Build against glibc 2.35. Newer runner images can link symbols
+        # outside the manylinux policy before auditwheel sees the wheel.
+        os: [ubuntu-22.04, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -63,7 +66,7 @@ jobs:
           mkdir packages
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             python -m pip install auditwheel patchelf
-            auditwheel repair dist/*.whl --wheel-dir packages
+            auditwheel repair --plat manylinux_2_35_x86_64 dist/*.whl --wheel-dir packages
             cp dist/*.tar.gz packages/
           else
             cp dist/*.whl packages/
@@ -71,7 +74,7 @@ jobs:
           python -m twine check --strict packages/*
       - uses: actions/upload-artifact@v7
         with:
-          name: pypi-distributions-${{ matrix.os }}
+          name: pypi-distributions-${{ runner.os }}
           path: packages/
           if-no-files-found: error
           retention-days: 14
@@ -102,7 +105,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@v8
         with:
-          name: pypi-distributions-${{ matrix.os }}
+          name: pypi-distributions-${{ runner.os }}
           path: dist/
       - name: Install the wheel and verify outside the checkout
         shell: bash

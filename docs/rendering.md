@@ -39,7 +39,7 @@ The compatibility names `studio` and `auto` select Base. `trace` selects Cinemat
 
 ### Cinematic
 
-[Install the 0.16.0 wheel](getting-started.md#install-the-rust-renderer) for your platform. It includes the Rust extension. Check `trace_device` in `doctor` for hardware support. Driver support for wgpu ray queries varies.
+[Install the 0.16.1 wheel](getting-started.md#install-the-rust-renderer) for your platform. It includes the Rust extension. Check `trace_device` in `doctor` for hardware support. Driver support for wgpu ray queries varies.
 
 For a scene with a loaded protein `p`, these settings move focus from the whole protein to the selected iron while leaving the camera in place.
 
